@@ -1,0 +1,43 @@
+# How Harnesses Work
+
+An animated slide deck that explains **agent harnesses**, the software around a language model that turns it into an agent. It walks through TinyAgent, pi, OpenCode, Hermes and OpenClaw, one concept per slide, with simple animated diagrams: numbers, charts and icons instead of paragraphs.
+
+The content follows Maarten Grootendorst's post [A Visual Guide to Agent Harnesses](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses). All diagrams here are redrawn from scratch; none of the post's figures are copied.
+
+Companion project: [how_agent_works](https://github.com/gangtao/how_agent_works).
+
+## Slides
+
+| Section | Slides |
+|---|---|
+| Basics | title, same model / four agents, model + harness = agent, coding core vs assistant layer |
+| TinyAgent | the ReAct loop |
+| pi | compaction (184k / 20k), session tree, one-line edits, log truncation (15,000 → 2,000 lines), steering |
+| OpenCode | server + SQLite session, Code Mode, Plan vs Build, subagents (40k → ~200 tokens) |
+| Hermes | self-written memory, lazy-loaded skills (30 vs 1,200 tokens), learned skills, parallel subagents |
+| OpenClaw | gateway with private and group sessions, 30-minute heartbeat, memory flush and dreaming, hybrid search |
+| Big picture | shared core vs extras, complete anatomy |
+
+## Use
+
+Open `index.html` in a browser (or the GitHub Pages site). Keys: `←` `→` to move, `R` to replay. Swipe works on phones. `Auto-play` steps through the whole deck. Deep link to a slide with `#n`, and speed up with `?speed=2`.
+
+`styles/` holds the three style samples the clay style was chosen from.
+
+## Build
+
+The page is a single self-contained HTML file built from `src/`:
+
+```
+python3 tools/build.py
+```
+
+- `src/deck.html` page shell and CSS
+- `src/engine.js` clay drawing helpers (blocks, nodes, pills, docs) and the animation runner
+- `src/slides1.js` … `slides3.js` one `slide({...})` call per slide
+- `src/boot.js` navigation
+- `src/icons.json` [Lucide](https://lucide.dev) icon paths (ISC license)
+
+## License
+
+MIT

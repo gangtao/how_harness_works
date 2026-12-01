@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Harnesses Work</title>
+<meta name="description" content="An animated slide deck explaining agent harnesses: TinyAgent, pi, OpenCode, Hermes and OpenClaw.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg1:#F4F6FA;--bg2:#E4E9F1;--ink:#26324A;--mute:#5C6A82;--rule:#CBD3E0;--card:#FFFFFF;--a:#5B8DEF;--b:#F29E4C;--c:#3FB59D;--d:#E8655A;--e:#9B7BE0;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px}
+nav{display:flex;gap:6px;min-width:0}
+nav .grp{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:5px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+nav .grp b{font-size:clamp(11px,1.2vw,14px);font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav .grp.on b{color:var(--ink)}
+nav .dots{display:flex;gap:3px}
+nav .dots i{flex:1;height:6px;border-radius:3px;background:var(--rule);transition:background .3s}
+nav .dots i.seen{background:#A9B7CF}
+nav .dots i.on{background:var(--ink)}
+.stage{position:relative;background:var(--card);border-radius:22px;box-shadow:0 12px 30px rgba(38,50,74,.10),0 3px 0 #D5DCE8;overflow:hidden}
+.head{padding:20px 30px 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.head .num{font:700 14px "JetBrains Mono",monospace;color:var(--mute)}
+.head h1{margin:0;font-size:clamp(22px,3vw,34px);font-weight:900;line-height:1.15}
+.head p{margin:0;flex-basis:100%;color:var(--mute);font-weight:700;font-size:clamp(13px,1.5vw,16px)}
+svg#sv{display:block;width:100%;height:auto;background:linear-gradient(180deg,#F7F9FC,#EEF2F7)}
+.cap{padding:12px 30px 18px;font-size:clamp(14px,1.6vw,18px);font-weight:700;color:var(--ink);min-height:3.4em}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl button{border:0;background:var(--card);color:var(--ink);height:38px;min-width:42px;padding:0 14px;border-radius:12px;cursor:pointer;font:800 14px Nunito,sans-serif;box-shadow:0 3px 0 #D5DCE8}
+.ctl button:active{transform:translateY(2px);box-shadow:0 1px 0 #D5DCE8}
+.ctl .sp{flex:1}
+.ctl .hint{font-size:13px;color:var(--mute);font-weight:700}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (max-width:640px){.head{padding:14px 16px 0}.cap{padding:10px 16px 14px}.ctl .hint{display:none}nav .grp b{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="stage">
+    <div class="head"><span class="num" id="num"></span><h1 id="ttl"></h1><p id="sub"></p></div>
+    <svg id="sv" viewBox="0 0 1280 600" role="img" aria-labelledby="ttl"></svg>
+    <div class="cap" id="cap"></div>
+  </div>
+  <div class="ctl">
+    <button id="prev" aria-label="Previous slide">&larr;</button>
+    <button id="replay">Replay</button>
+    <button id="next" aria-label="Next slide">&rarr;</button>
+    <button id="auto">Auto-play: off</button>
+    <span class="sp"></span>
+    <span class="hint">Keys: &larr; &rarr; to move, R to replay</span>
+  </div>
+</div>
+<script>
+const ICONS={"brain": "<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\" /> <path d=\"M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z\" /> <path d=\"M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4\" /> <path d=\"M17.599 6.5a3 3 0 0 0 .399-1.375\" /> <path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\" /> <path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\" /> <path d=\"M19.938 10.5a4 4 0 0 1 .585.396\" /> <path d=\"M6 18a4 4 0 0 1-1.967-.516\" /> <path d=\"M19.967 17.484A4 4 0 0 1 18 18\" />", "cpu": "<rect width=\"16\" height=\"16\" x=\"4\" y=\"4\" rx=\"2\" /> <rect width=\"6\" height=\"6\" x=\"9\" y=\"9\" rx=\"1\" /> <path d=\"M15 2v2\" /> <path d=\"M15 20v2\" /> <path d=\"M2 15h2\" /> <path d=\"M2 9h2\" /> <path d=\"M20 15h2\" /> <path d=\"M20 9h2\" /> <path d=\"M9 2v2\" /> <path d=\"M9 20v2\" />", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /> <path d=\"M3 12A9 3 0 0 0 21 12\" />", "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "terminal": "<polyline points=\"4 17 10 11 4 5\" /> <line x1=\"12\" x2=\"20\" y1=\"19\" y2=\"19\" />", "message-square": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\" />", "message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />", "folder": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\" /> <path d=\"M8.12 8.12 12 12\" /> <path d=\"M20 4 8.12 15.88\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <path d=\"M14.8 14.8 20 20\" />", "git-branch": "<line x1=\"6\" x2=\"6\" y1=\"3\" y2=\"15\" /> <circle cx=\"18\" cy=\"6\" r=\"3\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <path d=\"M18 9a9 9 0 0 1-9 9\" />", "git-fork": "<circle cx=\"12\" cy=\"18\" r=\"3\" /> <circle cx=\"6\" cy=\"6\" r=\"3\" /> <circle cx=\"18\" cy=\"6\" r=\"3\" /> <path d=\"M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9\" /> <path d=\"M12 12v3\" />", "server": "<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\" /> <rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\" /> <line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\" /> <line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\" />", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" />", "laptop": "<path d=\"M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "bot": "<path d=\"M12 8V4H8\" /> <rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M15 13v2\" /> <path d=\"M9 13v2\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\" /> <path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\" />", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />", "code": "<polyline points=\"16 18 22 12 16 6\" /> <polyline points=\"8 6 2 12 8 18\" />", "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />", "list": "<path d=\"M3 12h.01\" /> <path d=\"M3 18h.01\" /> <path d=\"M3 6h.01\" /> <path d=\"M8 12h13\" /> <path d=\"M8 18h13\" /> <path d=\"M8 6h13\" />", "layers": "<path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\" /> <path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\" /> <path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\" />", "book-open": "<path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />", "archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />", "hard-drive": "<line x1=\"22\" x2=\"2\" y1=\"12\" y2=\"12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /> <line x1=\"6\" x2=\"6.01\" y1=\"16\" y2=\"16\" /> <line x1=\"10\" x2=\"10.01\" y1=\"16\" y2=\"16\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />", "send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" />", "heart-pulse": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "file-pen": "<path d=\"M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "hammer": "<path d=\"m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9\" /> <path d=\"m18 15 4-4\" /> <path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "hash": "<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\" /> <line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\" /> <line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\" /> <line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "file-code": "<path d=\"M10 12.5 8 15l2 2.5\" /> <path d=\"m14 12.5 2 2.5-2 2.5\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\" />", "list-checks": "<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />", "box": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /> <path d=\"m3.3 7 8.7 5 8.7-5\" /> <path d=\"M12 22V12\" />", "workflow": "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M7 11v4a2 2 0 0 0 2 2h4\" /> <rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\" />", "plug": "<path d=\"M12 22v-5\" /> <path d=\"M9 8V2\" /> <path d=\"M15 8V2\" /> <path d=\"M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z\" />", "power": "<path d=\"M12 2v10\" /> <path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "undo-2": "<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\" />", "file-json": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\" /> <path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "inbox": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" />", "filter": "<polygon points=\"22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3\" />", "gauge": "<path d=\"m12 14 4-4\" /> <path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />", "scan-search": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /> <path d=\"m16 16-1.9-1.9\" />", "pen-line": "<path d=\"M12 20h9\" /> <path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\" />", "notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" /> <path d=\"M2 6h4\" /> <path d=\"M2 10h4\" /> <path d=\"M2 14h4\" /> <path d=\"M2 18h4\" /> <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m15 9-6 6\" /> <path d=\"m9 9 6 6\" />", "radio-tower": "<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /> <path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /> <circle cx=\"12\" cy=\"9\" r=\"2\" /> <path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /> <path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /> <path d=\"M9.5 18h5\" /> <path d=\"m8 22 4-11 4 11\" />", "bed": "<path d=\"M2 4v16\" /> <path d=\"M2 8h18a2 2 0 0 1 2 2v10\" /> <path d=\"M2 17h20\" /> <path d=\"M6 8v9\" />", "alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />", "file-search": "<path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /> <path d=\"m9 18-1.5-1.5\" /> <circle cx=\"5\" cy=\"14\" r=\"3\" />", "merge": "<path d=\"m8 6 4-4 4 4\" /> <path d=\"M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22\" /> <path d=\"m20 22-5-5\" />", "split": "<path d=\"M16 3h5v5\" /> <path d=\"M8 3H3v5\" /> <path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\" /> <path d=\"m15 9 6-6\" />", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />"};
+/* Drawing and animation helpers for the clay style.
+   Stage is an SVG with viewBox 1280 x 600. Colours are named a..e plus 'ink'/'mute'/'grey'. */
+const NS='http://www.w3.org/2000/svg';
+const sv=document.getElementById('sv');
+const TH={
+  ink:'#26324A', mute:'#5C6A82', faint:'#CBD3E0', grey:'#B7C1D3', greyD:'#97A3B8', card:'#FFFFFF',
+  acc:{a:'#5B8DEF',b:'#F29E4C',c:'#3FB59D',d:'#E8655A',e:'#9B7BE0',g:'#B7C1D3',k:'#3B4A66'},
+  dark:{a:'#3F6CC4',b:'#C97A2E',c:'#2B8B78',d:'#B94A41',e:'#7458B8',g:'#97A3B8',k:'#26324A'},
+  light:{a:'#DCE7FD',b:'#FDEBD9',c:'#D9F3EC',d:'#FBDEDB',e:'#EAE2FA',g:'#EEF1F6',k:'#E3E7EF'},
+  font:'Nunito, sans-serif', mono:'"JetBrains Mono", monospace'
+};
+
+function E(tag,a={},p){const e=document.createElementNS(NS,tag);for(const k in a){if(k==='text')e.textContent=a[k];else if(a[k]!==undefined&&a[k]!=='')e.setAttribute(k,a[k]);}(p||sv).appendChild(e);return e;}
+function G(p,x=0,y=0,o){const g=E('g',{},p);g._x=x;g._y=y;g._s=1;place(g);if(o!=null)g.style.opacity=o;return g;}
+function place(g){g.setAttribute('transform',`translate(${g._x} ${g._y}) scale(${g._s})`);}
+function txt(p,x,y,s,o={}){return E('text',{x,y,'font-size':o.size||20,'font-weight':o.w||800,fill:o.fill||TH.ink,'text-anchor':o.a||'middle','dominant-baseline':'central','font-family':o.mono?TH.mono:TH.font,text:s,opacity:o.op},p);}
+function ico(p,name,cx,cy,size,color){const px=size<=24?2:2.4;const g=E('g',{transform:`translate(${cx-size/2} ${cy-size/2}) scale(${size/24})`,fill:'none',stroke:color,'stroke-width':px*24/size,'stroke-linecap':'round','stroke-linejoin':'round'},p);g.innerHTML=ICONS[name]||'';return g;}
+function defs(){
+  const d=E('defs');
+  for(const k in TH.acc){const m=E('marker',{id:'ah-'+k,viewBox:'0 0 10 10',refX:7,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'},d);E('path',{d:'M0,0 L10,5 L0,10 z',fill:TH.acc[k]},m);}
+  const s=E('filter',{id:'shadow',x:'-30%',y:'-30%',width:'160%',height:'190%'},d);E('feDropShadow',{dx:0,dy:9,stdDeviation:8,'flood-color':'#26324A','flood-opacity':.14},s);
+}
+/* clay block: darker base offset downward, coloured top. kind: solid (default) | soft | white */
+function block(p,x,y,w,h,k,o={}){
+  const g=E('g',{},p), r=o.r??18, dep=o.depth??9;
+  const top=o.white?'#fff':o.soft?TH.light[k]:TH.acc[k];
+  const base=o.white?TH.faint:o.soft?TH.faint:TH.dark[k];
+  g._base=E('rect',{x,y:y+dep,width:w,height:h,rx:r,fill:base},g);
+  g._top=E('rect',{x,y,width:w,height:h,rx:r,fill:top,filter:o.noshadow?'':'url(#shadow)'},g);
+  return g;
+}
+/* square icon tile with label underneath */
+function node(p,cx,cy,k,iconName,label,o={}){
+  const w=o.w||104,h=o.h||w, g=G(p,cx,cy,o.show?1:0);
+  g._b=block(g,-w/2,-h/2,w,h,k,{soft:o.soft,white:o.white,r:o.r??Math.min(24,w/4),depth:o.depth??Math.max(5,w/12),noshadow:o.noshadow});
+  const icol=(o.soft||o.white)?TH.acc[k]:'#fff';
+  ico(g,iconName,0,o.inner?-10:0,o.isz||Math.round(w*.44),icol);
+  if(o.inner) txt(g,0,h/2-20,o.inner,{size:o.isize||14,fill:icol,w:800});
+  if(label) txt(g,0,h/2+(o.ly||30),label,{size:o.ls||20,w:800});
+  if(o.sub) txt(g,0,h/2+(o.ly||30)+24,o.sub,{size:15,w:700,fill:TH.mute});
+  return g;
+}
+/* rounded pill with icon + text, centred at cx,cy. */
+function pill(p,cx,cy,k,iconName,label,o={}){
+  const h=o.h||44, size=o.size||18, w=o.w||Math.round(label.length*size*0.56+(iconName?h+14:28));
+  const g=G(p,cx,cy,o.show?1:0);
+  g._b=block(g,-w/2,-h/2,w,h,k,{soft:o.soft,white:o.white,r:h/2,depth:o.depth??5,noshadow:o.noshadow??true});
+  const col=(o.soft||o.white)?(o.tcol||TH.acc[k]):'#fff';
+  let tx=0;
+  if(iconName){ico(g,iconName,-w/2+h/2+4,0,Math.round(h*.5),col);tx=h/2-4;}
+  txt(g,tx/2+ (iconName?6:0),0,label,{size,fill:(o.soft||o.white)?(o.tcol||TH.ink):'#fff',w:800,mono:o.mono});
+  g._w=w;return g;
+}
+/* document card: header strip with file name, then optional lines */
+function doc(p,cx,cy,w,h,k,name,o={}){
+  const g=G(p,cx,cy,o.show?1:0);
+  g._b=block(g,-w/2,-h/2,w,h,k,{white:true,r:16,depth:7});
+  E('rect',{x:-w/2,y:-h/2,width:w,height:42,rx:16,fill:TH.acc[k]},g);
+  E('rect',{x:-w/2,y:-h/2+26,width:w,height:16,fill:TH.acc[k]},g);
+  ico(g,o.icon||'file-text',-w/2+24,-h/2+21,20,'#fff');
+  txt(g,-w/2+42,-h/2+21,name,{a:'start',size:o.nsize||18,fill:'#fff',w:900,mono:o.mono});
+  g._lineY=-h/2+66; g._w=w;
+  return g;
+}
+function docLine(A,g,k,label,o={}){ // add a text row to a doc
+  const y=g._lineY; g._lineY+=o.step||36;
+  const r=G(g,0,0,0);
+  E('rect',{x:-g._w/2+16,y:y-14,width:g._w-32,height:28,rx:9,fill:TH.light[k]},r);
+  if(o.icon)ico(r,o.icon,-g._w/2+32,y,16,TH.dark[k]);
+  txt(r,-g._w/2+(o.icon?48:28),y,label,{a:'start',size:o.size||15,fill:TH.dark[k],w:800});
+  return A.fade(r,1,300);
+}
+function line(p,d,k,o={}){return E('path',{d,fill:'none',stroke:TH.acc[k]||k,'stroke-width':o.sw||5,'stroke-linecap':'round','stroke-dasharray':o.dash,'marker-end':o.noarrow?'':`url(#ah-${k})`,opacity:o.op??(o.hide?0:1)},p);}
+function arcPath(cx,cy,r,a1,a2,ry){ry=ry||r;const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+ry*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `M${x1},${y1} A${r},${ry} 0 0 1 ${x2},${y2}`;}
+function badge(p,cx,cy,k,iconName,o={}){const g=G(p,cx,cy,0);const r=o.r||18;E('circle',{cx:0,cy:3,r,fill:TH.dark[k]},g);E('circle',{cx:0,cy:0,r,fill:TH.acc[k]},g);ico(g,iconName,0,0,r*1.15,'#fff');return g;}
+function dot(p,x,y,k,r=11){const g=G(p,x,y,0);E('circle',{cx:0,cy:4,r,fill:TH.dark[k]},g);E('circle',{cx:0,cy:0,r,fill:TH.acc[k]},g);return g;}
+function bignum(p,x,y,s,o={}){return txt(p,x,y,s,{size:o.size||64,w:900,a:o.a||'middle',fill:o.fill||TH.ink});}
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+const fmtk=v=>(v>=1000?(Math.round(v/100)/10).toLocaleString('en-US')+'k':String(Math.round(v)));
+
+/* ---------- animation runner ---------- */
+const ABORT={};
+let SPEED=1;
+const io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, lin=t=>t, outBack=t=>{const c=1.6;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+class Run{
+  constructor(){this.alive=true;}
+  wait(ms){return new Promise((res,rej)=>setTimeout(()=>this.alive?res():rej(ABORT),ms/SPEED));}
+  tw(ms,fn,ease=io){return new Promise((res,rej)=>{if(!this.alive)return rej(ABORT);const t0=performance.now(),d=Math.max(1,ms/SPEED);const f=now=>{if(!this.alive)return rej(ABORT);const p=Math.max(0,Math.min(1,(now-t0)/d));fn(ease(p));p<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
+  to(g,t,ms=500,ease){const s={x:g._x,y:g._y,s:g._s,o:g.style.opacity===''?1:+g.style.opacity};return this.tw(ms,p=>{if(t.x!=null)g._x=s.x+(t.x-s.x)*p;if(t.y!=null)g._y=s.y+(t.y-s.y)*p;if(t.s!=null)g._s=s.s+(t.s-s.s)*p;place(g);if(t.o!=null)g.style.opacity=s.o+(t.o-s.o)*p;},ease);}
+  fade(el,o=1,ms=350){const s=el.style.opacity===''?1:+el.style.opacity;return this.tw(ms,p=>el.style.opacity=s+(o-s)*p);}
+  attr(el,t,ms=500,ease){const s={};for(const k in t)s[k]=parseFloat(el.getAttribute(k))||0;return this.tw(ms,p=>{for(const k in t)el.setAttribute(k,s[k]+(t[k]-s[k])*p);},ease);}
+  count(el,a,b,ms,f=fmt,ease=lin){return this.tw(ms,p=>el.textContent=f(a+(b-a)*p),ease);}
+  async draw(path,ms=500){const L=path.getTotalLength(),m=path.getAttribute('marker-end'),da=path.getAttribute('stroke-dasharray');path.removeAttribute('marker-end');path.style.strokeDasharray=L;path.style.strokeDashoffset=L;path.style.opacity=1;path.setAttribute('opacity',1);await this.tw(ms,p=>path.style.strokeDashoffset=L*(1-p));path.style.strokeDasharray=da||'';path.style.strokeDashoffset=0;if(m)path.setAttribute('marker-end',m);}
+  async pop(g,ms=420){const s1=g._s||1;g._s=.6*s1;place(g);g.style.opacity=0;await this.tw(ms,p=>{g._s=s1*(.6+.4*p);place(g);g.style.opacity=Math.min(1,p*1.6);},outBack);}
+  async pulse(g,s=1.12){const s0=g._s;await this.to(g,{s:s0*s},200);await this.to(g,{s:s0},240);}
+  async press(g){ // push a clay block down onto its base
+    const b=g._b;if(!b)return this.pulse(g);const top=b._top,y0=+top.getAttribute('y'),dep=(+b._base.getAttribute('y'))-y0;
+    await this.tw(140,p=>top.setAttribute('y',y0+dep*.8*p));await this.tw(220,p=>top.setAttribute('y',y0+dep*.8*(1-p)));
+  }
+  along(g,pts,ms){ // move through a polyline of points
+    const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d;}
+    return this.tw(ms,p=>{let t=p*L,i=0;while(i<seg.length-1&&t>seg[i]){t-=seg[i];i++;}const f=seg[i]?t/seg[i]:0;g._x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f;g._y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;place(g);});
+  }
+}
+const all=(...ps)=>Promise.all(ps);
+const SLIDES=[];
+function slide(o){SLIDES.push(o);}
+
+/* ===== Basics ===== */
+slide({group:'Basics',title:'How agent harnesses work',
+  sub:'A visual walk through TinyAgent, pi, OpenCode, Hermes and OpenClaw.',
+  cap:'Based on Maarten Grootendorst, “A Visual Guide to Agent Harnesses” (Nov 2026). Use ← → to move between slides.',
+  async play(A){
+    const cx=640,cy=300;
+    const llm=node(sv,cx,cy,'a','cpu','LLM',{w:130,ls:24});
+    await A.pop(llm);
+    const parts=[['file-text','prompts','b'],['wrench','tools','c'],['database','memory','e'],['git-branch','sessions','a'],['shield','guardrails','d']];
+    const ring=line(sv,`M${cx+330},${cy} A330,215 0 1 1 ${cx+329.9},${cy-4}`,'g',{noarrow:1,dash:'4 14',sw:5,hide:1});
+    await A.draw(ring,700);
+    const ns=parts.map(([ic,l,k],i)=>{const a=(-90+72*i)*Math.PI/180;return node(sv,cx+330*Math.cos(a),cy+215*Math.sin(a)-10,k,ic,l,{w:84,ls:18,ly:26});});
+    for(const n of ns){await A.pop(n,320);}
+    const tag=pill(sv,cx,cy+138,'k',null,'LLM + harness = agent',{size:20,h:46});
+    await A.pop(tag);
+    for(const n of ns) A.press(n);
+    await A.press(llm);
+  }});
+
+slide({group:'Basics',title:'Same model, four agents',
+  sub:'Drop one LLM into four harnesses and you get four very different agents.',
+  cap:'The harness decides what the model can see, do and remember, so it shapes the agent as much as the model does.',
+  async play(A){
+    const llm=node(sv,170,280,'a','cpu','one LLM',{w:130,ls:22});
+    await A.pop(llm);
+    const H=[['pi','b',['terminal','git-branch'],'terminal coder','terminal'],
+             ['OpenCode','c',['server','database'],'shared-session coder','monitor'],
+             ['Hermes','e',['message-circle','sparkles'],'self-learning assistant','sparkles'],
+             ['OpenClaw','d',['heart-pulse','moon'],'always-on assistant','bell']];
+    const ys=[85,225,365,505];
+    const frames=H.map(([name,k,ics],i)=>{const y=ys[i];const g=G(sv,0,0,0);block(g,420,y-50,340,100,k,{soft:true,r:22,depth:7});
+      txt(g,530,y-16,name,{a:'start',size:24,fill:TH.dark[k],w:900});
+      ics.forEach((ic,j)=>{E('circle',{cx:545+j*48,cy:y+22,r:17,fill:'#fff'},g);ico(g,ic,545+j*48,y+22,20,TH.dark[k]);});
+      E('rect',{x:440,y:y-34,width:68,height:68,rx:16,fill:'#fff',opacity:.7,'stroke-dasharray':'5 6',stroke:TH.acc[k],'stroke-width':2.5},g);
+      return g;});
+    for(const f of frames) await A.fade(f,1,220);
+    // copies of the LLM fly into each harness
+    const flights=ys.map((y,i)=>{const c=node(sv,170,280,'a','cpu',null,{w:130,show:1});return A.wait(i*140).then(()=>A.to(c,{x:474,y,s:62/130},700));});
+    await all(...flights);
+    const outs=H.map(([n,k,,label,ic],i)=>pill(sv,1030,ys[i],k,ic,label,{size:19,h:52,depth:6}));
+    for(let i=0;i<4;i++){const l=line(sv,`M770,${ys[i]} L${1030-outs[i]._w/2-14},${ys[i]}`,H[i][1],{hide:1});await A.draw(l,260);await A.pop(outs[i],320);}
+    const n=G(sv,170,440,0);bignum(n,0,0,'1 → 4',{size:56});txt(n,0,46,'model → agents',{size:17,fill:TH.mute});
+    await A.pop(n);
+  }});
+
+slide({group:'Basics',title:'Model + harness = agent',
+  sub:'The model is stateless: tokens in, tokens out. The harness does everything else.',
+  cap:'The harness builds the prompt, runs tools, stores sessions and enforces guardrails around an unchanged model.',
+  async play(A){
+    const cx=640,cy=290;
+    const m=node(sv,cx,cy,'a','cpu','model weights',{w:120,ls:19,sub:'stateless'});
+    await A.pop(m);
+    for(let r=0;r<2;r++){
+      const tin=pill(sv,300,cy,'g','message-square','tokens in',{soft:true,tcol:TH.mute,size:17});
+      await A.pop(tin,260);await A.to(tin,{x:cx-20,s:.4,o:0},600);
+      await A.press(m);
+      const tout=pill(sv,cx+20,cy,'a','message-square','tokens out',{soft:true,size:17});tout._s=.4;place(tout);
+      await A.to(tout,{x:980,s:1,o:1},600);await A.wait(200);await A.fade(tout,0,250);
+    }
+    const ring=line(sv,`M${cx+250},${cy} A250,205 0 1 1 ${cx+249.9},${cy-4}`,'g',{noarrow:1,dash:'4 14',hide:1});
+    await A.draw(ring,600);
+    const parts=[[cx,cy-205,'b','file-text','prompt'],[cx+250,cy,'c','wrench','tools'],[cx,cy+205,'e','database','memory'],[cx-250,cy,'d','shield','guardrails']];
+    const ns=parts.map(([x,y,k,ic,l])=>node(sv,x,y,k,ic,l,{w:84,ls:17,ly:26}));
+    for(const n of ns) await A.pop(n,300);
+    const u=node(sv,95,cy,'k','user','you',{w:80,ls:18}), env=node(sv,1185,cy,'k','globe','world',{w:80,ls:18});
+    await A.pop(u);
+    const l1=line(sv,`M145,${cy} L${cx-305},${cy}`,'k',{hide:1});await A.draw(l1,300);
+    const l2=line(sv,`M${cx+300},${cy} L1135,${cy}`,'k',{hide:1});await A.draw(l2,300);
+    await A.pop(env);
+    const tag=pill(sv,1040,90,'k',null,'agent = model + harness',{size:19,h:46});
+    await A.pop(tag);
+  }});
+
+slide({group:'Basics',title:'A coding core, plus an assistant layer',
+  sub:'From 600 lines to production size, and from coding tool to personal assistant.',
+  cap:'All four share a coding core (read, edit, run code). Hermes and OpenClaw add a personal-assistant layer: chat apps, personal memory and scheduled wake-ups.',
+  async play(A){
+    // phase 1: true-area size comparison
+    const p1=G(sv,0,0,1);
+    const big=300, small=big/Math.sqrt(100000/600);
+    const sq=(x,k,side)=>{const g=G(p1,x,300,0);block(g,-side/2,-side/2,side,side,k,{r:Math.min(22,side/4),depth:Math.max(3,side/30),noshadow:side<60});return g;};
+    const s1=sq(330,'b',small); const s2=sq(800,'a',big);
+    const l1=G(p1,330,0,0);txt(l1,0,360,'TinyAgent',{size:24});txt(l1,0,392,'≈ 600 lines',{size:19,fill:TH.mute});
+    const l2=G(p1,800,0,0);txt(l2,0,490,'pi',{size:24});
+    const c2=txt(l2,0,522,'600 lines',{size:19,fill:TH.mute});
+    await A.pop(s1);await A.fade(l1,1,250);
+    s2._s=small/big;place(s2);s2.style.opacity=1;await A.fade(l2,1,200);
+    await all(A.to(s2,{s:1},1400),A.count(c2,600,100000,1400,v=>(v<1000?fmt(v):fmt(Math.round(v/1000)*1000))+(v>=99999?'+':'')+' lines'));
+    const x=G(p1,1110,300,0);bignum(x,0,0,'~170×',{size:60});txt(x,0,48,'more code',{size:18,fill:TH.mute});
+    await A.pop(x);await A.wait(1400);await A.fade(p1,0,400);
+    // phase 2: layers
+    const cols=[['pi','b'],['OpenCode','c'],['Hermes','e'],['OpenClaw','d']], xs=[230,510,790,1070];
+    const W=240;
+    const cores=xs.map((x,i)=>{const g=G(sv,x,0,0);block(g,-W/2,330,W,130,'c',{r:22});txt(g,0,356,'coding core',{size:17,fill:'#fff'});
+      [['file-text','read'],['file-pen','edit'],['terminal','run']].forEach(([ic,l],j)=>{ico(g,ic,-70+j*70,400,30,'#fff');txt(g,-70+j*70,436,l,{size:14,fill:'#fff'});});
+      txt(g,0,508,cols[i][0],{size:22});return g;});
+    for(const c of cores) await A.pop(c,320);
+    for(const i of [2,3]){
+      const g=G(sv,xs[i],-200,0);block(g,-W/2,170,W,130,'e',{r:22});txt(g,0,196,'assistant layer',{size:17,fill:'#fff'});
+      [['message-circle','chat apps'],['brain','memory'],['alarm-clock','wake-ups']].forEach(([ic,l],j)=>{ico(g,ic,-74+j*74,240,30,'#fff');txt(g,-74+j*74,276,l,{size:14,fill:'#fff'});});
+      g.style.opacity=1;await A.to(g,{y:0},600,outBack);
+    }
+  }});
+
+/* ===== TinyAgent ===== */
+slide({group:'TinyAgent',title:'The ReAct loop',
+  sub:'TinyAgent: about 600 lines of Python, and the same loop every harness runs.',
+  cap:'Reason, call a tool, observe the result, repeat until the model says “done”. TinyAgent’s whole step function is under 20 lines.',
+  async play(A){
+    const cx=720,cy=300,r=165;
+    const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+    const mem=G(sv,0,0,0);
+    block(mem,70,60,270,480,'a',{soft:true,depth:8,r:22});
+    ico(mem,'database',112,100,28,TH.dark.a);
+    txt(mem,136,100,'memory',{a:'start',size:22,w:900,fill:TH.dark.a});
+    const rows=G(mem);
+    const arcs=[[-90,30,'a'],[30,150,'b'],[150,270,'c']].map(([a,b,k])=>line(sv,arcPath(cx,cy,r,a+24,b-24),k,{hide:1}));
+    const ctr=G(sv,cx,cy,0);const ctrNum=bignum(ctr,0,-12,'1',{size:72});txt(ctr,0,36,'loop',{size:18,fill:TH.mute});
+    const [rx,ry]=P(-90),[ax,ay]=P(30),[ox,oy]=P(150);
+    const nR=node(sv,rx,ry,'a','brain','Reason',{w:104});
+    const nA=node(sv,ax,ay,'b','wrench','Act',{w:104});
+    const nO=node(sv,ox,oy,'c','eye','Observe',{w:104});
+    const env=node(sv,1150,ay,'e','globe','environment',{w:96,ls:18});
+    const toEnv=line(sv,`M${ax+62},${ay-12} L${1150-58},${ay-12}`,'b',{hide:1});
+    const fromEnv=line(sv,`M${1150-58},${ay+14} L${ax+62},${ay+14}`,'c',{hide:1});
+    const d=dot(sv,rx,ry,'b',12);
+    await A.pop(nR);await A.pop(nA);await A.pop(nO);
+    for(const l of arcs) await A.draw(l,300);
+    await A.pop(env);await A.fade(mem,1,300);await A.fade(ctr,1,300);
+    let row=0;
+    const addRow=async(k,label,iconName)=>{const y=140+row*42;row++;const g=G(rows,0,-12,0);
+      block(g,92,y,226,32,k,{depth:4,r:9,noshadow:1});ico(g,iconName,112,y+16,18,'#fff');txt(g,130,y+16,label,{a:'start',size:16,fill:'#fff'});
+      await A.to(g,{y:0,o:1},280);};
+    const travel=(a1,a2,ms=650)=>A.tw(ms,p=>{const [x,y]=P(a1+(a2-a1)*p);d._x=x;d._y=y;place(d);});
+    const steps=[['grep "def login"','search'],['read auth.py','file-text']];
+    for(let i=0;i<3;i++){
+      ctrNum.textContent=String(i+1);await A.pulse(ctr,1.15);
+      d._x=rx;d._y=ry;place(d);d.style.opacity=1;
+      await A.press(nR);await addRow('a',i<2?'thought':'thought: enough','brain');
+      if(i===2){
+        await addRow('d','done → answer','send');
+        const ans=pill(sv,1050,110,'d','message-square','final answer',{size:21,h:60,depth:7});
+        await A.to(d,{x:1050,y:110},600);d.style.opacity=0;await A.pop(ans);break;
+      }
+      await travel(-90,30);
+      await A.press(nA);await addRow('b','call: '+steps[i][0],steps[i][1]);
+      toEnv.style.opacity=1;await A.to(d,{x:1150,y:ay},450);await A.press(env);
+      fromEnv.style.opacity=1;await A.to(d,{x:ax,y:ay},450);
+      await travel(30,150);
+      await A.press(nO);await addRow('c','result → memory','list');
+      await travel(150,270);
+    }
+  }});
+
+/* ===== pi ===== */
+slide({group:'pi',title:'Compaction',
+  sub:'pi on a 200k-token context window: summarize the old, keep the new.',
+  cap:'At 184k tokens, an LLM summarizes turns 1–38. The newest 20k tokens stay word for word, and the session keeps going.',
+  async play(A){
+    const X0=110,W=1060,Y=270,H=78,k2px=W/200, tx=k=>X0+k*k2px;
+    const frame=G(sv,0,0,0);
+    E('rect',{x:X0-8,y:Y-8+10,width:W+16,height:H+16,rx:20,fill:TH.faint},frame);E('rect',{x:X0-8,y:Y-8,width:W+16,height:H+16,rx:20,fill:'#fff',filter:'url(#shadow)'},frame);
+    for(const k of [0,50,100,150,200]){E('line',{x1:tx(k),y1:Y+H+14,x2:tx(k),y2:Y+H+24,stroke:TH.mute,'stroke-width':2},frame);txt(frame,tx(k),Y+H+42,k+'k',{size:17,fill:TH.mute,w:700});}
+    txt(frame,X0,Y-30,'context window',{a:'start',size:18,fill:TH.mute});
+    const cg=G(sv,0,0,0);const cnum=bignum(cg,X0,140,'0',{a:'start',size:72});txt(cg,X0+4,192,'tokens in context',{a:'start',size:18,fill:TH.mute,w:700});
+    const th=G(sv,0,0,0);
+    E('line',{x1:tx(184),y1:Y-52,x2:tx(184),y2:Y+H+8,stroke:TH.acc.d,'stroke-width':3,'stroke-dasharray':'7 6'},th);
+    const thl=pill(th,tx(184),Y-72,'d',null,'184k',{size:20,h:40,show:1,w:110});
+    await A.fade(frame,1,300);await A.fade(cg,1,300);await A.fade(th,1,300);
+    const segs=[];let used=0;const segW=i=>i<38?164/38:10;
+    for(let i=0;i<40;i++){
+      const w=segW(i),k=i>=38?'c':(i%2?'a':'e');const g=G(sv,0,0,0);const x=tx(used)+1,ww=w*k2px-2;
+      E('rect',{x,y:Y+6+5,width:ww,height:H-12,rx:5,fill:TH.dark[k]},g);E('rect',{x,y:Y+6,width:ww,height:H-12,rx:5,fill:TH.acc[k]},g);
+      g._w=ww;segs.push(g);used+=w;await A.fade(g,1,i<38?50:200);cnum.textContent=fmt(used*1000);
+    }
+    await A.pulse(thl,1.2);
+    const brA=G(sv,0,0,0);E('path',{d:`M${tx(0)+2},${Y+H+60} v10 H${tx(164)-2} v-10`,fill:'none',stroke:TH.acc.b,'stroke-width':3},brA);txt(brA,tx(82),Y+H+96,'turns 1–38 → summarize',{size:20,fill:TH.dark.b});
+    const brB=G(sv,0,0,0);E('path',{d:`M${tx(164)+2},${Y+H+60} v10 H${tx(184)-2} v-10`,fill:'none',stroke:TH.acc.c,'stroke-width':3},brB);txt(brB,tx(174),Y+H+96,'keep',{size:20,fill:TH.dark.c});
+    await A.fade(brA,1,300);await A.fade(brB,1,300);await A.wait(800);
+    const sumW=8*k2px;const sum=G(sv,0,0,0);
+    E('rect',{x:X0+1,y:Y+11,width:sumW-2,height:H-12,rx:6,fill:TH.dark.b},sum);E('rect',{x:X0+1,y:Y+6,width:sumW-2,height:H-12,rx:6,fill:TH.acc.b},sum);ico(sum,'sparkles',X0+sumW/2,Y+H/2,26,'#fff');
+    await A.fade(brA,0,200);await A.fade(brB,0,200);
+    const old=segs.slice(0,38), st=old.map(g=>[...g.querySelectorAll('rect')].map(e=>+e.getAttribute('x')));
+    await A.tw(900,p=>{old.forEach((g,i)=>{g.querySelectorAll('rect').forEach((e,j)=>{e.setAttribute('x',st[i][j]+(X0+1-st[i][j])*p);e.setAttribute('width',Math.max(1,g._w+(sumW-2-g._w)*p));});g.style.opacity=1-p*.9;});cnum.textContent=fmt(184000-156000*p);});
+    old.forEach(g=>g.style.opacity=0);sum.style.opacity=1;cnum.textContent='20k + summary';
+    const keep=segs.slice(38),ks=keep.map(g=>[...g.querySelectorAll('rect')].map(e=>+e.getAttribute('x')));
+    await A.tw(600,p=>keep.forEach((g,i)=>g.querySelectorAll('rect').forEach((e,j)=>e.setAttribute('x',ks[i][j]+((X0+sumW+i*10*k2px+1)-ks[i][j])*p))));
+    const kx=X0+sumW+10*k2px;
+    const l1=G(sv,0,0,0);E('path',{d:`M${X0+sumW/2},${Y+H+12} V${Y+H+118}`,stroke:TH.acc.b,'stroke-width':3,fill:'none'},l1);txt(l1,X0+sumW/2-8,Y+H+138,'LLM summary',{a:'start',size:20,fill:TH.dark.b});
+    const l2=G(sv,0,0,0);E('path',{d:`M${kx},${Y+H+12} V${Y+H+80}`,stroke:TH.acc.c,'stroke-width':3,fill:'none'},l2);txt(l2,kx+10,Y+H+92,'newest 20k, word for word',{a:'start',size:20,fill:TH.dark.c});
+    const l3=G(sv,0,0,0);txt(l3,tx(118),Y+H/2+4,'room to keep working',{size:22,fill:TH.mute});
+    await A.fade(l1,1,300);await A.fade(l2,1,300);await A.fade(l3,1,400);
+  }});
+
+slide({group:'pi',title:'Sessions that survive, and branch',
+  sub:'TinyAgent keeps messages in RAM. pi appends every turn to session.jsonl.',
+  cap:'Each pi entry stores its own id and its parent’s id, so the log is a tree: you can go back to any turn and branch from it, much like git.',
+  async play(A){
+    // left: RAM list
+    const L=G(sv,0,0,0);block(L,70,40,470,520,'g',{soft:true,r:24,depth:8});
+    ico(L,'cpu',112,82,26,TH.mute);txt(L,136,82,'TinyAgent · in RAM',{a:'start',size:21,fill:TH.mute});
+    await A.fade(L,1,300);
+    const rows=[];
+    for(let i=0;i<5;i++){const k=['a','b','c','a','b'][i];const g=pill(sv,305,150+i*62,k,['message-square','wrench','list','message-square','wrench'][i],['user message','tool call','tool result','assistant','tool call'][i],{w:300,size:18,h:46});rows.push(g);await A.pop(g,220);}
+    const pw=node(sv,305,500,'d','power','exit',{w:64,ls:16,ly:0});pw.querySelector('text').setAttribute('x',58);pw.querySelector('text').setAttribute('y',0);pw.querySelector('text').setAttribute('text-anchor','start');
+    await A.pop(pw);await A.press(pw);
+    await all(...rows.map((g,i)=>A.wait(i*60).then(()=>A.to(g,{y:g._y+60,o:0},450))));
+    const gone=G(sv,305,300,0);bignum(gone,0,-10,'0',{size:80,fill:TH.dark.d});txt(gone,0,46,'messages kept',{size:18,fill:TH.mute});await A.pop(gone);
+    // right: jsonl tree
+    const R=G(sv,0,0,0);block(R,600,40,610,520,'a',{soft:true,r:24,depth:8});
+    ico(R,'file-json',642,82,26,TH.dark.a);txt(R,666,82,'pi · session.jsonl',{a:'start',size:21,fill:TH.dark.a});
+    await A.fade(R,1,300);
+    const pos=[[760,150],[760,230],[760,310],[760,390],[760,470]];
+    const mk=(x,y,k,label)=>{const g=G(sv,x,y,0);E('circle',{cx:0,cy:4,r:24,fill:TH.dark[k]},g);E('circle',{cx:0,cy:0,r:24,fill:TH.acc[k]},g);txt(g,0,0,label,{size:18,fill:'#fff',w:900});return g;};
+    const ids=[];
+    for(let i=0;i<5;i++){
+      if(i){const e=line(sv,`M760,${pos[i-1][1]+26} L760,${pos[i][1]-28}`,'a',{noarrow:1,sw:4,hide:1});await A.draw(e,150);}
+      const n=mk(pos[i][0],pos[i][1],'a',String(i+1));await A.pop(n,240);
+      const t=txt(sv,800,pos[i][1],`id ${i+1} · parent ${i?i:'–'}`,{a:'start',size:15,mono:1,fill:TH.mute,w:700});t.style.opacity=0;A.fade(t,1,200);ids.push(t);
+    }
+    await A.wait(500);
+    ids.slice(3).forEach(t=>A.fade(t,0,200));
+    const back=pill(sv,1030,250,'b','rotate-ccw','back to 3',{size:17,h:42});await A.pop(back);
+    await all(A.fade(sv.lastChild,1,10));
+    const br=line(sv,`M784,${pos[2][1]+6} C 900,${pos[2][1]+10} 960,350 960,${390-30}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(br,400);
+    const b4=mk(960,390,'b','4′');await A.pop(b4,260);
+    const e2=line(sv,`M960,${416} L960,${470-28}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(e2,150);
+    const b5=mk(960,470,'b','5′');await A.pop(b5,260);
+    const t2=txt(sv,1000,430,'new branch',{a:'start',size:18,fill:TH.dark.b});t2.style.opacity=0;await A.fade(t2,1,300);
+  }});
+
+slide({group:'pi',title:'Edit a line, not the file',
+  sub:'How much the model has to write for a one-line fix.',
+  cap:'TinyAgent rewrites the whole file. pi’s edit tool replaces only the line that changes, so the model writes far less.',
+  async play(A){
+    const N=24;
+    const mkFile=(cx,title,k)=>{const g=G(sv,0,0,0);txt(g,cx,48,title,{size:22,fill:TH.dark[k]});
+      const d=doc(g,cx,265,380,330,k,'auth.py',{show:1,icon:'file-code',mono:1});
+      const ls=[];for(let i=0;i<N;i++){const w=60+((i*53)%200);ls.push(E('rect',{x:cx-160+(i%5===0?0:22),y:158+i*10.5,width:w,height:6,rx:3,fill:TH.faint},g));}
+      return [g,ls];};
+    const [gL,lsL]=mkFile(330,'TinyAgent: rewrite the file','b');
+    const [gR,lsR]=mkFile(950,'pi: edit one line','c');
+    await A.fade(gL,1,300);await A.fade(gR,1,300);
+    const cL=G(sv,330,505,0);const nL=bignum(cL,0,0,'0',{size:58,fill:TH.dark.b});txt(cL,0,42,'lines written',{size:17,fill:TH.mute});
+    const cR=G(sv,950,505,0);const nR=bignum(cR,0,0,'0',{size:58,fill:TH.dark.c});txt(cR,0,42,'lines written',{size:17,fill:TH.mute});
+    await A.fade(cL,1,200);await A.fade(cR,1,200);
+    // the bug lives on line 11 in both files
+    lsL[11].setAttribute('fill',TH.acc.d);lsR[11].setAttribute('fill',TH.acc.d);
+    await all(A.pulse(gL,1.02),A.pulse(gR,1.02));
+    const sweep=A.tw(2200,p=>{const n=Math.floor(p*N);lsL.forEach((e,i)=>e.setAttribute('fill',i<n?TH.acc.b:(i===11?TH.acc.d:TH.faint)));nL.textContent=fmt(p*600);},lin);
+    const fix=(async()=>{await A.wait(500);await A.tw(400,p=>lsR[11].setAttribute('opacity',1-p));lsR[11].setAttribute('fill',TH.acc.c);await A.tw(400,p=>lsR[11].setAttribute('opacity',p));nR.textContent='1';await A.pulse(cR,1.2);})();
+    await all(sweep,fix);
+    lsL.forEach(e=>e.setAttribute('fill',TH.acc.b));nL.textContent='600';
+    await A.pulse(cL,1.15);
+  }});
+
+slide({group:'pi',title:'Long logs go to disk',
+  sub:'A pytest run can print thousands of lines. pi sends the model only the tail.',
+  cap:'pi saves the full output to a file and gives the model the last 2,000 lines plus the file path. Failures usually sit at the end, and the model can search the file later.',
+  async play(A){
+    const t=node(sv,120,300,'k','terminal','pytest',{w:96});await A.pop(t);
+    const col=G(sv,0,0,0);const X=330,Y0=70,HH=460,Nst=45;
+    E('rect',{x:X-8,y:Y0-8+8,width:156,height:HH+16,rx:16,fill:TH.faint},col);E('rect',{x:X-8,y:Y0-8,width:156,height:HH+16,rx:16,fill:'#fff',filter:'url(#shadow)'},col);
+    await A.fade(col,1,200);
+    const cn=G(sv,X+70,0,0);const cnt=bignum(cn,0,30,'0',{size:34});cnt.setAttribute('y',Y0-36);
+    await A.fade(cn,1,150);
+    const st=[];
+    const fill=A.tw(1800,p=>{const n=Math.floor(p*Nst);while(st.length<n){const i=st.length;st.push(E('rect',{x:X+4,y:Y0+4+i*(HH-8)/Nst,width:40+((i*37)%90),height:6,rx:3,fill:i>=Nst-6?TH.acc.d:TH.grey},col));}cnt.textContent=fmt(p*15000)+' lines';},lin);
+    await fill;cnt.textContent='15,000 lines';
+    const disk=node(sv,720,130,'e','hard-drive','full log on disk',{w:96,ls:18});
+    const l1=line(sv,`M${X+160},${Y0+120} C 600,${Y0+80} 620,130 ${720-60},130`,'e',{hide:1});await A.draw(l1,400);await A.pop(disk);
+    // last 2,000 lines (2/15 of the column) move into the context
+    const ctx=G(sv,0,0,0);block(ctx,880,300,330,230,'a',{soft:true,r:24,depth:8});ico(ctx,'brain',915,336,26,TH.dark.a);txt(ctx,940,336,'model context',{a:'start',size:20,fill:TH.dark.a});
+    await A.fade(ctx,1,300);
+    const tailH=(HH-8)*2/15, ty=Y0+4+(HH-8)-tailH;
+    const hl=E('rect',{x:X-4,y:ty-4,width:148,height:tailH+8,rx:10,fill:'none',stroke:TH.acc.d,'stroke-width':4},sv);hl.style.opacity=0;await A.fade(hl,1,250);
+    const tl=txt(sv,X+170,ty+tailH/2,'last 2,000',{a:'start',size:20,fill:TH.dark.d});tl.style.opacity=0;await A.fade(tl,1,250);
+    const tail=G(sv,0,0,1);for(let i=0;i<6;i++)E('rect',{x:X+4,y:ty+4+i*tailH/6,width:60+i*10,height:6,rx:3,fill:TH.acc.d},tail);
+    await A.to(tail,{x:920-X,y:380-ty},800);
+    const c2=txt(sv,1110,410,'2,000 lines',{size:22,fill:TH.dark.d});c2.style.opacity=0;await A.fade(c2,1,250);
+    const path=pill(sv,1045,480,'k','folder','+ log file path',{size:16,h:38});await A.pop(path);
+    const l2=line(sv,`M960,300 C 920,220 860,150 ${720+62},150`,'e',{dash:'2 12',hide:1});await A.draw(l2,500);
+    const sl=pill(sv,940,215,'e','search','search later',{size:16,h:38,soft:true});await A.pop(sl);
+  }});
+
+slide({group:'pi',title:'Steering mid-run',
+  sub:'You can type while pi is working. Two kinds of messages, two moments.',
+  cap:'A steer message is injected right after the running tools finish, before the next model call. A follow-up waits until the agent is completely done.',
+  async play(A){
+    const X0=200,X1=1200;
+    const lanes=[['you','user',100],['model','cpu',250],['tools','wrench',405]];
+    lanes.forEach(([l,ic,y])=>{const g=G(sv,0,0,1);ico(g,ic,50,y,26,TH.mute);txt(g,72,y,l,{a:'start',size:20,fill:TH.mute});E('line',{x1:X0-20,y1:y,x2:X1,y2:y,stroke:TH.faint,'stroke-width':2,'stroke-dasharray':'2 8'},g);});
+    const cur=E('line',{x1:X0,y1:50,x2:X0,y2:560,stroke:TH.ink,'stroke-width':2.5,opacity:.25},sv);
+    const bar=(x,y,k,h=48,label)=>{const g=G(sv,0,0,1);const b=block(g,x,y-h/2,1,h,k,{r:12,depth:5,noshadow:1});const t=label?txt(g,x+14,y,label,{a:'start',size:16,fill:'#fff'}):null;if(t)t.style.opacity=0;g._b=b;g._t=t;return g;};
+    const grow=(g,w)=>{const s=+g._b._top.getAttribute('width');return A.tw(w*2.6,p=>{const ww=s+(w-s)*p;g._b._top.setAttribute('width',ww);g._b._base.setAttribute('width',ww);cur.setAttribute('x1',+g._b._top.getAttribute('x')+ww);cur.setAttribute('x2',+g._b._top.getAttribute('x')+ww);if(g._t&&ww>90)g._t.style.opacity=1;},lin);};
+    // model call 1
+    const m1=bar(X0,250,'a',52,'call 1');await grow(m1,130);
+    // parallel tools
+    const tx=X0+140, gx=tx+310;
+    const t1=bar(tx,365,'b',30),t2=bar(tx,405,'b',30),t3=bar(tx,445,'b',30);
+    const steer=pill(sv,430,100,'c','message-square','steer: “use JWT”',{size:17,h:44});
+    const tools=all(grow(t1,220),grow(t2,160),grow(t3,300));
+    await A.wait(400);await A.pop(steer);
+    await A.to(steer,{x:gx+110,y:170},700);
+    const gate=E('line',{x1:gx,y1:140,x2:gx,y2:470,stroke:TH.acc.c,'stroke-width':3,'stroke-dasharray':'6 6'},sv);gate.style.opacity=0;A.fade(gate,1,200);
+    await tools;
+    const m2=bar(gx+10,250,'a',52,'call 2 sees steer');
+    const tag=E('rect',{x:gx+10,y:224,width:10,height:52,rx:5,fill:TH.acc.c},sv);
+    const fu=pill(sv,760,100,'e','message-square','follow-up: “add docs”',{size:17,h:44});
+    const g2=grow(m2,210);
+    await A.wait(250);await A.pop(fu);await g2;
+    const dx=gx+10+210+50;
+    const done=pill(sv,dx,250,'k','check','done',{size:16,h:40,w:96});await A.pop(done,300);
+    const nx=dx+70;
+    await A.to(fu,{x:nx+95,y:170},500);
+    const m3=bar(nx,250,'e',52,'new run');E('rect',{x:nx,y:224,width:10,height:52,rx:5,fill:TH.dark.e},sv);await grow(m3,190);
+    const l1=txt(sv,gx,520,'steer → next call',{size:19,fill:TH.dark.c});const l2=txt(sv,nx+95,520,'follow-up → after done',{size:19,fill:TH.dark.e});
+    l1.style.opacity=0;l2.style.opacity=0;await A.fade(l1,1,250);await A.fade(l2,1,250);
+  }});
+
+/* ===== OpenCode ===== */
+slide({group:'OpenCode',title:'A server and a shared session',
+  sub:'OpenCode puts an HTTP server in front of the agent and stores every step in SQLite.',
+  cap:'Each step reloads the session rows, runs one stateless model pass and appends new events. Close the terminal and the same session carries on in the web app.',
+  async play(A){
+    const cl=[['terminal','terminal',130],['monitor','desktop',300],['globe','web',470]];
+    const cs=cl.map(([ic,l,y])=>node(sv,150,y,'k',ic,l,{w:84,ls:17,ly:24,soft:true}));
+    for(const c of cs) await A.pop(c,250);
+    const srv=node(sv,560,300,'a','server','HTTP server',{w:120});await A.pop(srv);
+    const db=node(sv,900,300,'c','database','SQLite',{w:120});await A.pop(db);
+    const links=cl.map(([,,y])=>line(sv,`M200,${y} C 330,${y} 380,300 490,300`,'g',{noarrow:1,sw:4,dash:'3 10'}));
+    const l2=line(sv,`M630,285 L830,285`,'a',{hide:1});const l3=line(sv,`M830,318 L630,318`,'c',{hide:1});
+    const lab1=txt(sv,730,262,'load rows',{size:15,fill:TH.dark.a});const lab2=txt(sv,730,342,'append',{size:15,fill:TH.dark.c});lab1.style.opacity=lab2.style.opacity=0;
+    const rowsG=G(sv,0,0,1);const cnt=G(sv,1110,110,0);const cn=bignum(cnt,0,0,'0',{size:46});txt(cnt,0,36,'events stored',{size:15,fill:TH.mute});await A.fade(cnt,1,200);
+    let n=0;
+    const activate=(i,on)=>{links[i].setAttribute('stroke',on?TH.acc.a:TH.grey);links[i].setAttribute('stroke-dasharray',on?'':'3 10');links[i].setAttribute('stroke-width',on?5:4);};
+    activate(0,true);
+    for(let step=0;step<6;step++){
+      if(step===3){
+        const x=badge(sv,190,95,'d','x');await A.pop(x,300);activate(0,false);await A.fade(cs[0],.35,300);
+        cs[0].querySelector('text').textContent='closed';cs[0].querySelector('text').setAttribute('fill',TH.dark.d);const t=G(sv);t.style.opacity=0;await A.fade(t,1,200);
+        activate(2,true);await A.press(cs[2]);
+      }
+      const d=dot(sv,630,285,'a',9);d.style.opacity=1;l2.style.opacity=1;lab1.style.opacity=1;await A.to(d,{x:820},380);d.remove();
+      await A.press(srv);
+      const d2=dot(sv,820,318,'c',9);d2.style.opacity=1;l3.style.opacity=1;lab2.style.opacity=1;await A.to(d2,{x:900,y:300},200);d2.remove();
+      // new row in the table
+      const y=150+n*52;const r=G(rowsG,0,0,0);block(r,1010,y+10,200,38,step>=3?'e':'k',{r:10,depth:4,noshadow:1});txt(r,1030,y+29,`event ${n+1}`,{a:'start',size:15,fill:'#fff'});ico(r,step>=3?'globe':'terminal',1188,y+29,16,'#fff');
+      n++;cn.textContent=String(n);await A.fade(r,1,220);
+    }
+    const s=pill(sv,560,470,'k','refresh-cw','same session',{size:18,h:44});await A.pop(s);
+  }});
+
+slide({group:'OpenCode',title:'Code Mode',
+  sub:'One tool per turn, or one script that chains them all.',
+  cap:'Based on CodeAct: the model writes a short script that calls several tools, runs them together and returns once all are done. Fewer round trips to the model.',
+  async play(A){
+    const lane=(xL,xT,title,k)=>{const g=G(sv,0,0,0);txt(g,(xL+xT)/2,40,title,{size:22,fill:TH.dark[k]});
+      const m=node(g,xL,110,'a','cpu','model',{w:72,ls:16,ly:22,show:1});const t=node(g,xT,110,'b','wrench','tools',{w:72,ls:16,ly:22,show:1});
+      E('line',{x1:xL,y1:180,x2:xL,y2:470,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 8'},g);E('line',{x1:xT,y1:180,x2:xT,y2:470,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 8'},g);return g;};
+    const L=lane(150,470,'one tool per turn','b'), R=lane(790,1110,'Code Mode','c');
+    await A.fade(L,1,300);await A.fade(R,1,300);
+    const cL=G(sv,310,535,0);const nL=bignum(cL,0,0,'0',{size:48,fill:TH.dark.b});txt(cL,0,36,'model round trips',{size:15,fill:TH.mute});
+    const cR=G(sv,950,535,0);const nR=bignum(cR,0,0,'0',{size:48,fill:TH.dark.c});txt(cR,0,36,'model round trips',{size:15,fill:TH.mute});
+    await A.fade(cL,1,200);await A.fade(cR,1,200);
+    const leftRun=(async()=>{
+      for(let i=0;i<3;i++){const y=205+i*90;
+        const c=line(sv,`M160,${y} L460,${y}`,'a',{hide:1});await A.draw(c,280);const ct=txt(sv,310,y-14,['read','grep','edit'][i]+'()',{size:15,mono:1,fill:TH.dark.a});
+        const r=line(sv,`M460,${y+36} L160,${y+36}`,'b',{hide:1});await A.draw(r,280);txt(sv,310,y+22,'result',{size:14,fill:TH.dark.b});
+        nL.textContent=String(i+1);await A.pulse(cL,1.15);}
+    })();
+    const rightRun=(async()=>{
+      await A.wait(200);
+      const card=G(sv,790,240,0);block(card,-100,-62,200,124,'c',{white:true,r:14,depth:5});
+      ['a = read(f)','b = grep(a)','edit(b)'].forEach((s,i)=>txt(card,-82,-32+i*32,s,{a:'start',size:15,mono:1,fill:TH.dark.c,w:700}));
+      await A.pop(card);await A.to(card,{x:950},700);
+      const ticks=[0,1,2].map(i=>badge(sv,1110,215+i*50,'c','check',{r:15}));
+      await all(...ticks.map((t,i)=>A.wait(i*80).then(()=>A.pop(t,260))));
+      const r=line(sv,`M1100,410 L800,410`,'c',{hide:1});await A.draw(r,450);txt(sv,950,432,'all results',{size:15,fill:TH.dark.c});
+      nR.textContent='1';await A.pulse(cR,1.15);
+    })();
+    await all(leftRun,rightRun);
+  }});
+
+slide({group:'OpenCode',title:'Plan mode is one switch',
+  sub:'Same loop, same tools. Only one permission rule changes.',
+  cap:'Plan mode blocks the edit tool for every file except plan.md. Build mode turns edits back on. As models get better, simple switches replace complicated planning systems.',
+  async play(A){
+    // toggle
+    const tg=G(sv,640,70,0);block(tg,-140,-28,280,56,'g',{soft:true,r:28,depth:5,noshadow:1});
+    const knob=G(tg,-70,0,1);block(knob,-66,-22,132,44,'c',{r:22,depth:4,noshadow:1});const kt=txt(knob,0,0,'Build',{size:18,fill:'#fff'});
+    txt(tg,-70,0,'Build',{size:18,fill:TH.mute});const pl=txt(tg,70,0,'Plan',{size:18,fill:TH.mute});
+    tg.appendChild(knob);
+    await A.fade(tg,1,300);
+    const loop=node(sv,200,330,'a','refresh-cw','same loop',{w:110});await A.pop(loop);
+    const tools=[['file-text','read',210],['file-pen','edit',335],['terminal','bash',460]].map(([ic,l,y])=>node(sv,520,y,'b',ic,l,{w:78,ls:16,ly:0}));
+    tools.forEach(t=>{const tt=t.querySelector('text');tt.setAttribute('x',56);tt.setAttribute('y',0);tt.setAttribute('text-anchor','start');});
+    for(const t of tools) await A.pop(t,240);
+    const la=line(sv,'M260,330 L470,335','g',{noarrow:1,sw:4,dash:'3 10'});
+    const f1=node(sv,1000,220,'k','file-code','src/app.py',{w:84,ls:17,ly:24,soft:true});
+    const f2=node(sv,1000,450,'k','file-text','plan.md',{w:84,ls:17,ly:24,soft:true});
+    await A.pop(f1);await A.pop(f2);
+    const e1=line(sv,'M620,335 C 760,335 820,220 948,220','c',{hide:1}), e2=line(sv,'M620,335 C 760,335 820,450 948,450','c',{hide:1});
+    await A.draw(e1,300);await A.draw(e2,300);
+    const send=async(path,ok,target)=>{const d=dot(sv,620,335,ok?'c':'d',10);d.style.opacity=1;const L=path.getTotalLength();
+      await A.tw(600,p=>{const q=path.getPointAtLength(L*(ok?p:p*.55));d._x=q.x;d._y=q.y;place(d);});
+      if(ok){d.remove();await A.press(target);const b=badge(sv,target._x+42,target._y-42,'c','check',{r:14});await A.pop(b,240);return b;}
+      const b=badge(sv,d._x,d._y,'d','x',{r:18});d.remove();await A.pop(b,240);return b;};
+    const b1=await send(e1,true,f1);
+    await A.wait(500);
+    // switch to plan
+    await A.to(knob,{x:70},400);kt.textContent='Plan';knob.querySelector('rect:last-of-type');
+    [...knob.querySelectorAll('rect')].forEach((r,i)=>r.setAttribute('fill',i?TH.acc.e:TH.dark.e));
+    pl.style.opacity=0;
+    const lock=badge(sv,555,300,'e','lock',{r:18});await A.pop(lock,300);
+    e1.setAttribute('stroke',TH.acc.d);e1.setAttribute('stroke-dasharray','6 10');e1.setAttribute('marker-end','url(#ah-d)');
+    await A.fade(b1,0,200);
+    await send(e1,false);
+    await send(e2,true,f2);
+    const t=txt(sv,1000,540,'only plan.md is writable',{size:17,fill:TH.dark.e});t.style.opacity=0;await A.fade(t,1,250);
+  }});
+
+slide({group:'OpenCode',title:'Subagents keep the context clean',
+  sub:'Exploring a repo to find one function can burn thousands of tokens.',
+  cap:'OpenCode hands read-only work (read, grep, glob) to a subagent. It reads about 40k tokens across 25 files and returns a summary of about 200 tokens.',
+  async play(A){
+    const X0=140,W=1000,Y=70,H=46,px=W/100; // main bar scale: 100k
+    const fr=G(sv,0,0,0);E('rect',{x:X0,y:Y+6,width:W,height:H,rx:14,fill:TH.faint},fr);E('rect',{x:X0,y:Y,width:W,height:H,rx:14,fill:'#fff',filter:'url(#shadow)'},fr);
+    txt(fr,X0,Y-22,'main agent context',{a:'start',size:17,fill:TH.mute});txt(fr,X0+W,Y-22,'100k',{a:'end',size:15,fill:TH.mute});
+    await A.fade(fr,1,250);
+    const used=block(sv,X0+4,Y+4,30*px,H-8,'a',{r:10,depth:4,noshadow:1});used.style.opacity=0;await A.fade(used,1,250);
+    const mc=txt(sv,X0+30*px/2,Y+H/2,'30k',{size:17,fill:'#fff'});
+    // ghost: what direct exploration would cost
+    const ghost=E('rect',{x:X0+4+30*px,y:Y+4,width:40*px,height:H-8,rx:10,fill:TH.light.d,stroke:TH.acc.d,'stroke-width':3,'stroke-dasharray':'8 7'},sv);ghost.style.opacity=0;
+    const gt=txt(sv,X0+4+50*px,Y+H/2,'+40k if read directly',{size:17,fill:TH.dark.d});gt.style.opacity=0;
+    await A.fade(ghost,1,300);await A.fade(gt,1,300);await A.wait(900);await A.fade(ghost,0,300);await A.fade(gt,0,300);
+    // subagent
+    const sub=node(sv,700,300,'e','bot','read-only subagent',{w:120,ls:19});await A.pop(sub);
+    const sb=G(sv,0,0,0);const SX=560,SW=280;E('rect',{x:SX,y:430,width:SW,height:34,rx:10,fill:TH.faint},sb);E('rect',{x:SX,y:426,width:SW,height:34,rx:10,fill:'#fff'},sb);
+    const sf=E('rect',{x:SX+3,y:429,width:1,height:28,rx:8,fill:TH.acc.e},sb);const st=txt(sb,SX+SW+16,443,'0',{a:'start',size:20,fill:TH.dark.e});
+    txt(sb,SX,486,'subagent’s own context',{a:'start',size:15,fill:TH.mute});
+    await A.fade(sb,1,250);
+    const files=[];for(let i=0;i<25;i++){const c=i%5,r=Math.floor(i/5);const f=G(sv,150+c*62,230+r*62,0);E('rect',{x:-22,y:-26,width:44,height:52,rx:8,fill:'#fff',stroke:TH.grey,'stroke-width':2},f);ico(f,'file-code',0,0,22,TH.greyD);files.push(f);}
+    await all(...files.map((f,i)=>A.wait(i*25).then(()=>A.fade(f,1,200))));
+    const fl=txt(sv,274,540,'25 files',{size:19,fill:TH.mute});fl.style.opacity=0;A.fade(fl,1,200);
+    let k=0;
+    await all(...files.map((f,i)=>A.wait(i*70).then(()=>A.to(f,{x:700,y:300,s:.3,o:0},420)).then(()=>{k++;const w=(SW-6)*k/25;sf.setAttribute('width',w);st.textContent=fmtk(40000*k/25);})));
+    st.textContent='40k tokens';await A.press(sub);
+    // summary back to main
+    const s=pill(sv,700,300,'c','list','summary ~200 tokens',{size:16,h:40});s.style.opacity=1;
+    await A.to(s,{x:X0+30*px+120,y:Y+H+46},800);
+    const add=E('rect',{x:X0+4+30*px,y:Y+4,width:0,height:H-8,rx:2,fill:TH.acc.c},sv);await A.attr(add,{width:3},300);
+    const pct=G(sv,1110,300,0);bignum(pct,0,0,'200×',{size:56,fill:TH.dark.c});txt(pct,0,44,'smaller',{size:17,fill:TH.mute});await A.pop(pct);
+  }});
+
+/* ===== Hermes ===== */
+slide({group:'Hermes',title:'Memory it writes itself',
+  sub:'Coding harnesses read an AGENTS.md you write. Hermes keeps its own notes.',
+  cap:'Hermes writes two markdown files: USER.md for you (role, style, preferences) and MEMORY.md for the machine (environment facts, project layout, tooling quirks, lessons).',
+  async play(A){
+    // left: human-written AGENTS.md
+    const lt=txt(sv,220,40,'pi · OpenCode',{size:21,fill:TH.mute});lt.style.opacity=0;await A.fade(lt,1,200);
+    const u=node(sv,220,120,'k','user','you write',{w:72,ls:16,ly:22,soft:true});await A.pop(u);
+    const ag=doc(sv,220,350,250,240,'k','AGENTS.md',{});
+    await A.pop(ag);
+    for(const l of ['build: make','tests: pytest','style: ruff']) await docLine(A,ag,'g',l,{icon:'pen-line'});
+    E('line',{x1:420,y1:60,x2:420,y2:560,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 10'},sv);
+    // right: Hermes self-written files
+    const rt=txt(sv,850,40,'Hermes',{size:21,fill:TH.dark.e});rt.style.opacity=0;await A.fade(rt,1,200);
+    const chat=node(sv,560,300,'e','message-circle','conversation',{w:96,ls:17});await A.pop(chat);
+    const um=doc(sv,980,175,330,200,'a','USER.md',{icon:'user'});const mm=doc(sv,980,435,330,200,'c','MEMORY.md',{icon:'server'});
+    await A.pop(um);await A.pop(mm);
+    const ut=txt(sv,1170,175,'you',{a:'start',size:15,fill:TH.dark.a});const mt=txt(sv,1170,435,'machine',{a:'start',size:15,fill:TH.dark.c});
+    const facts=[['prefers pytest','a',um],['short replies','a',um],['monorepo layout','c',mm],['CI runner is slow','c',mm]];
+    for(const [f,k,d] of facts){
+      const p=pill(sv,560,300,k,'pen-line',f,{size:15,h:36});await A.pop(p,220);
+      await A.to(p,{x:d._x,y:d._y+d._lineY},650);
+      await A.fade(p,0,150);p.remove();await docLine(A,d,k,f,{});await A.press(chat);
+    }
+    const b=badge(sv,560,205,'e','bot',{r:20});await A.pop(b);
+    const bt=txt(sv,560,170,'agent writes',{size:15,fill:TH.dark.e});bt.style.opacity=0;await A.fade(bt,1,200);
+  }});
+
+slide({group:'Hermes',title:'Skills load only when needed',
+  sub:'50+ bundled skills. Turn 1 sees just a short header for each.',
+  cap:'At start the model sees only each skill’s name and description, about 30 tokens. The full instructions, about 1,200 tokens, load only when it calls skill_view().',
+  async play(A){
+    const groups=[['Productivity','b','notebook-pen',14],['Software','a','code',16],['Security','d','shield',8],['External agents','e','bot',8]];
+    const tiles=[];let gi=0;
+    let gy=60;groups.forEach(([name,k,ic,n],g)=>{const y=gy;gy+=36+Math.ceil(n/8)*44+18;const lab=txt(sv,70,y,name,{a:'start',size:16,fill:TH.dark[k]});lab.style.opacity=0;tiles.push({lab});
+      for(let i=0;i<n;i++){const c=i%8,r=Math.floor(i/8);const t=G(sv,90+c*52,y+36+r*44,0);block(t,-22,-17,44,34,k,{r:9,depth:4,noshadow:1});ico(t,ic,0,0,16,'#fff');tiles.push({t,k,g,i});}});
+    for(const o of tiles){if(o.lab){await A.fade(o.lab,1,120);}else{A.fade(o.t,1,150);await A.wait(14);}}
+    const cap=G(sv,265,548,0);txt(cap,0,0,'headers only · ~30 tokens each',{size:17,fill:TH.mute});await A.fade(cap,1,200);
+    // meter
+    const M=G(sv,0,0,0);const MX=1150,MY=80,MH=430;E('rect',{x:MX-24,y:MY+6,width:48,height:MH,rx:16,fill:TH.faint},M);E('rect',{x:MX-24,y:MY,width:48,height:MH,rx:16,fill:'#fff',filter:'url(#shadow)'},M);
+    const mf=E('rect',{x:MX-18,y:MY+MH-6,width:36,height:0,rx:12,fill:TH.acc.a},M);txt(M,MX,MY+MH+30,'tokens',{size:15,fill:TH.mute});
+    const mn=txt(M,MX-40,MY+MH-20,'',{a:'end',size:24,fill:TH.dark.a});
+    await A.fade(M,1,250);
+    const H1=MH-12, setM=v=>{const h=H1*v/1200;mf.setAttribute('height',h);mf.setAttribute('y',MY+MH-6-h);mn.setAttribute('y',Math.min(MY+MH-20,MY+MH-6-h+10));};
+    await A.tw(300,p=>{setM(30*p);mn.textContent=fmt(30*p);});
+    // call
+    const pick=tiles.find(o=>o.k==='a'&&o.i===3).t;
+    const call=pill(sv,770,70,'k','play','skill_view("tdd")',{size:17,h:44,mono:1});await A.pop(call);
+    await A.pulse(pick,1.3);
+    const full=doc(sv,800,330,360,380,'a','test-driven-development',{nsize:16,icon:'code'});full._s=.15;full._x=pick._x;full._y=pick._y;place(full);full.style.opacity=1;
+    await A.to(full,{x:800,y:330,s:1},600);
+    const lines=['write a failing test','run it, see it fail','write the code','run tests again','refactor','commit'];
+    const meter=A.tw(1800,p=>{setM(30+1170*p);mn.textContent=fmt(30+1170*p);});
+    for(const l of lines){await docLine(A,full,'a',l,{step:46,icon:'check'});}
+    await meter;
+    const x=G(sv,800,568,0);txt(x,0,0,'40× more tokens, only when called',{size:19,fill:TH.dark.a});await A.pop(x);
+  }});
+
+slide({group:'Hermes',title:'Skills it learns on its own',
+  sub:'After a long task, a background reviewer turns the trace into a reusable skill.',
+  cap:'If a session used more than 10 tool calls, a review agent reads the trace after the answer is sent and writes a SKILL.md, so next time the same job takes a few calls instead of 10+.',
+  async play(A){
+    const lab=txt(sv,90,110,'today',{a:'start',size:18,fill:TH.mute});lab.style.opacity=0;await A.fade(lab,1,200);
+    const dots=[];for(let i=0;i<12;i++){const d=dot(sv,200+i*58,110,'b',14);dots.push(d);}
+    const cn=G(sv,940,110,0);const cnt=bignum(cn,0,0,'0',{size:40,fill:TH.dark.b});txt(cn,0,32,'tool calls',{size:14,fill:TH.mute});await A.fade(cn,1,200);
+    for(let i=0;i<12;i++){await A.pop(dots[i],140);cnt.textContent=String(i+1);}
+    const u=node(sv,1150,110,'k','user','you',{w:72,ls:16,ly:22});await A.pop(u,250);
+    const ans=pill(sv,940,110,'c','send','answer',{size:16,h:38});ans._x=1000;place(ans);await A.pop(ans,200);await A.to(ans,{x:1150,o:0},450);await A.press(u);
+    const thr=pill(sv,940,190,'d',null,'> 10 calls → review',{size:16,h:38,soft:true});await A.pop(thr);
+    // background review
+    const bg=E('rect',{x:60,y:250,width:1160,height:320,rx:24,fill:TH.light.e,opacity:0},sv);await A.fade(bg,1,300);
+    const bt=txt(sv,90,285,'in the background',{a:'start',size:17,fill:TH.dark.e});
+    const rv=node(sv,270,420,'e','eye','review agent',{w:100,ls:17});await A.pop(rv);
+    const scan=E('rect',{x:180,y:84,width:30,height:52,rx:10,fill:TH.acc.e,opacity:.35},sv);
+    await A.tw(1400,p=>scan.setAttribute('x',180+p*(11*58+10)),lin);scan.remove();
+    const sk=doc(sv,720,420,300,190,'e','SKILL.md',{icon:'sparkles'});await A.pop(sk);
+    const ar=line(sv,'M330,420 L560,420','e',{hide:1});await A.draw(ar,300);
+    for(let i=0;i<3;i++){const d=dot(sk,-70+i*70,10,'c',14);await A.pop(d,200);}
+    const nx=txt(sv,720,475,'same job: 3 calls',{size:16,fill:TH.dark.c});nx.style.opacity=0;await A.fade(nx,1,200);
+    const r=G(sv,1050,420,0);bignum(r,0,-6,'12 → 3',{size:48,fill:TH.dark.e});txt(r,0,40,'tool calls',{size:15,fill:TH.mute});await A.pop(r);
+  }});
+
+slide({group:'Hermes',title:'Parallel subagents',
+  sub:'Like OpenCode, but Hermes fans out several workers at once.',
+  cap:'Each worker takes one piece (a file or a folder), works in its own context and returns a summary. The summaries merge back into the parent.',
+  async play(A){
+    const par=node(sv,640,100,'a','bot','parent agent',{w:104,ls:18,ly:0});const pt=par.querySelector('text');pt.setAttribute('x',70);pt.setAttribute('y',0);pt.setAttribute('text-anchor','start');
+    await A.pop(par);
+    const W=[['auth.py',300,1300],['jwt.py',640,900],['tests/',980,1700]];
+    const ws=W.map(([l,x])=>node(sv,x,340,'e','bot',l,{w:96,ls:18}));
+    const ls=W.map(([,x])=>line(sv,`M640,156 C 640,230 ${x},220 ${x},${284}`,'a',{hide:1}));
+    await all(...ls.map(l=>A.draw(l,400)));
+    for(const w of ws) A.pop(w,300);await A.wait(320);
+    const dl=pill(sv,1150,340,'k',null,'depth 1',{size:16,h:36});await A.pop(dl,250);
+    // progress rings
+    const rings=W.map(([,x,ms])=>{const c=E('circle',{cx:x,cy:340,r:66,fill:'none',stroke:TH.acc.e,'stroke-width':6,'stroke-linecap':'round',transform:`rotate(-90 ${x} 340)`},sv);const L=2*Math.PI*66;c.style.strokeDasharray=L;c.style.strokeDashoffset=L;return {c,L,ms};});
+    const sums=await all(...rings.map(({c,L,ms},i)=>A.tw(ms,p=>c.style.strokeDashoffset=L*(1-p),lin).then(async()=>{
+      const s=pill(sv,W[i][1],470,'c','list','summary',{size:15,h:36});await A.pop(s,250);return s;})));
+    await all(...sums.map((s,i)=>A.wait(i*120).then(()=>A.to(s,{x:640,y:220,s:.7},600))));
+    sums.forEach(s=>s.remove());ls.forEach(l=>A.fade(l,.25,300));
+    const m=pill(sv,640,215,'c','merge','3 summaries merged',{size:16,h:40});await A.pop(m);await A.press(par);
+  }});
+
+/* ===== OpenClaw ===== */
+slide({group:'OpenClaw',title:'One gateway, private and group sessions',
+  sub:'OpenClaw connects 30+ chat channels and keeps personal chats away from team chats.',
+  cap:'All your direct messages share one main session with MEMORY.md. Each group chat gets its own isolated session, so nothing personal leaks into a team chat.',
+  async play(A){
+    const ch=[['message-circle','DM · Slack','a',90],['message-circle','DM · WhatsApp','a',185],['message-circle','DM · Telegram','a',280],['users','team chat A','b',400],['users','team chat B','b',495]];
+    const cs=ch.map(([ic,l,k,y])=>{const g=G(sv,0,0,0);const n=node(g,90,y,k,ic,null,{w:64,show:1});txt(g,134,y,l,{a:'start',size:17});g._y0=y;return g;});
+    for(const c of cs) await A.fade(c,1,180);
+    const gw=node(sv,480,300,'k','workflow','gateway',{w:110});await A.pop(gw);
+    const main=G(sv,0,0,0);block(main,700,50,500,250,'c',{soft:true,r:24,depth:8});ico(main,'user',738,88,24,TH.dark.c);txt(main,760,88,'main session',{a:'start',size:20,fill:TH.dark.c});
+    const mem=doc(main,1080,190,190,130,'c','MEMORY.md',{show:1,nsize:15});
+    await A.fade(main,1,300);
+    const gs=[[700,'A'],[960,'B']].map(([x,l])=>{const g=G(sv,0,0,0);block(g,x,350,240,200,'b',{soft:true,r:24,depth:8});ico(g,'users',x+34,388,22,TH.dark.b);txt(g,x+54,388,'group '+l,{a:'start',size:19,fill:TH.dark.b});const lk=badge(g,x+205,388,'b','lock',{r:16});lk.style.opacity=1;return g;});
+    for(const g of gs) await A.fade(g,1,250);
+    // messages flow
+    const send=async(i,tx,ty,k)=>{const d=dot(sv,130,ch[i][3],k,10);d.style.opacity=1;await A.along(d,[[130,ch[i][3]],[420,300],[540,300],[tx,ty]],900);await A.fade(d,0,150);d.remove();};
+    const inMain=[[780,150],[850,150],[920,150]];
+    for(let i=0;i<3;i++){await send(i,inMain[i][0],inMain[i][1],'a');const p=dot(sv,inMain[i][0],170,'a',12);await A.pop(p,200);}
+    const ts=[[790,470],[1050,470]];
+    for(let i=3;i<5;i++){await send(i,ts[i-3][0],ts[i-3][1],'b');const p=dot(sv,ts[i-3][0],470,'b',12);await A.pop(p,200);}
+    // a personal fact tries to leak
+    const f=pill(sv,880,240,'d','user','personal fact',{size:15,h:36});await A.pop(f);
+    await A.to(f,{y:330},500);const x=badge(sv,880,330,'d','x',{r:20});await A.pop(x,250);await A.to(f,{y:240},400);
+    const w=txt(sv,960,575,'walled off',{size:17,fill:TH.dark.d});w.style.opacity=0;await A.fade(w,1,200);
+  }});
+
+slide({group:'OpenClaw',title:'A heartbeat every 30 minutes',
+  sub:'OpenClaw wakes itself up, checks what is new and decides whether to act.',
+  cap:'A cron job runs at a fixed time. The heartbeat wakes every 30 minutes, reads HEARTBEAT.md and stays silent (NO_REPLY) unless something needs you.',
+  async play(A){
+    const X0=140,X1=1060,t0=7*60+45,t1=10*60;const tx=m=>X0+(m-t0)*(X1-X0)/(t1-t0);const Y=320;
+    const ax=G(sv,0,0,0);E('line',{x1:X0,y1:Y,x2:X1,y2:Y,stroke:TH.faint,'stroke-width':8,'stroke-linecap':'round'},ax);
+    for(const m of [480,510,540,570,600]){const hh=Math.floor(m/60),mm=m%60;E('circle',{cx:tx(m),cy:Y,r:6,fill:TH.greyD},ax);txt(ax,tx(m),Y+34,`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,{size:17,fill:TH.mute,mono:1});}
+    await A.fade(ax,1,300);
+    const ph=node(sv,1170,170,'k','smartphone','you',{w:80,ls:17,ly:24});await A.pop(ph);
+    const hb=doc(sv,1160,440,170,110,'d','HEARTBEAT.md',{nsize:13,icon:'heart-pulse'});await A.pop(hb);
+    const clk=G(sv,X0,90,0);ico(clk,'clock',0,0,34,TH.ink);const ct=txt(clk,30,0,'07:45',{a:'start',size:40,w:900,mono:1});await A.fade(clk,1,200);
+    const cur=dot(sv,tx(t0),Y,'k',12);cur.style.opacity=1;
+    let now=t0;
+    const advance=async m=>{const a=now;await A.tw((m-a)*40,p=>{const v=a+(m-a)*p;cur._x=tx(v);place(cur);const hh=Math.floor(v/60),mm=Math.floor(v%60);ct.textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;},lin);now=m;};
+    await advance(480);
+    const cron=node(sv,tx(480),190,'b','calendar','cron 08:00',{w:70,ls:15,ly:22});await A.pop(cron,300);
+    const mail=pill(sv,tx(480),190,'b','mail','morning summary',{size:15,h:36});mail._s=.5;place(mail);mail.style.opacity=1;
+    await A.to(mail,{x:1000,y:120,s:1},700);await A.to(mail,{x:1170,y:170,s:.3,o:0},300);await A.press(ph);
+    const beat=async(m,alert)=>{await advance(m);const h=node(sv,tx(m),450,alert?'d':'e','heart-pulse',null,{w:62});await A.pop(h,260);
+      const l=line(sv,`M${tx(m)+36},450 L${1160-92},450`,'d',{hide:1,sw:3,dash:'2 8',noarrow:1});await A.draw(l,250);await A.press(hb);await A.fade(l,0,200);
+      if(!alert){const n=txt(sv,tx(m),510,'NO_REPLY',{size:15,mono:1,fill:TH.greyD,w:700});n.style.opacity=0;await A.fade(n,1,200);}
+      return h;};
+    await beat(510);await beat(540);
+    await advance(555);
+    const em=pill(sv,tx(555),190,'d','mail','urgent email',{size:15,h:36});await A.pop(em,300);
+    const h=await beat(570,true);
+    const bell=pill(sv,tx(570),450,'d','bell','alert sent',{size:15,h:36});bell.style.opacity=1;await A.to(bell,{x:1060,y:250},500);await A.to(bell,{x:1170,y:170,s:.3,o:0},300);await A.press(ph);
+    const n=txt(sv,tx(570),510,'alert!',{size:16,fill:TH.dark.d});
+    await advance(600);
+  }});
+
+slide({group:'OpenClaw',title:'Flush before forgetting, then dream',
+  sub:'Always-on sessions run for days. Compaction alone would lose things.',
+  cap:'Just before compaction, a silent turn writes notes to a daily file. Each night, “dreaming” runs three passes: Light scores the notes, Deep pulls out what matters, REM saves it to MEMORY.md.',
+  async play(A){
+    // left: flush
+    const X0=70,W=460,Y=110,H=50;
+    const fr=G(sv,0,0,0);E('rect',{x:X0,y:Y+6,width:W,height:H,rx:14,fill:TH.faint},fr);E('rect',{x:X0,y:Y,width:W,height:H,rx:14,fill:'#fff',filter:'url(#shadow)'},fr);
+    txt(fr,X0,Y-24,'context',{a:'start',size:17,fill:TH.mute});E('line',{x1:X0+W*.85,y1:Y-14,x2:X0+W*.85,y2:Y+H+12,stroke:TH.acc.d,'stroke-width':3,'stroke-dasharray':'6 6'},fr);txt(fr,X0+W*.85,Y-26,'compact',{size:15,fill:TH.dark.d});
+    await A.fade(fr,1,250);
+    const f=E('rect',{x:X0+4,y:Y+4,width:0,height:H-8,rx:10,fill:TH.acc.a},sv);
+    await A.attr(f,{width:W*.8},1200,lin);
+    const sil=pill(sv,X0+W*.4,Y+H+60,'k','pen-line','silent turn',{size:16,h:38});await A.pop(sil);
+    const folder=G(sv,0,0,0);
+    const notes=[];for(let i=0;i<3;i++){const d=doc(sv,X0+90+i*140,420,120,130,'a',['11-29.md','11-30.md','12-01.md'][i],{nsize:13,icon:'file-text',show:i<2});notes.push(d);}
+    const nl=txt(sv,X0+W/2,520,'daily notes',{size:17,fill:TH.mute});
+    await A.to(sil,{x:notes[2]._x,y:notes[2]._y-80},600);await A.pop(notes[2]);await A.fade(sil,0,200);
+    await A.attr(f,{width:W*.15},700);
+    // right: night
+    const night=G(sv,0,0,0);block(night,610,30,630,540,'k',{r:28,depth:8});ico(night,'moon',650,70,28,'#F3E6A8');txt(night,676,70,'every night',{a:'start',size:19,fill:'#fff'});
+    await A.fade(night,1,400);
+    const P=[['sun','Light','a',730],['search','Deep','e',925],['brain','REM','c',1120]];
+    const ps=P.map(([ic,l,k,x])=>node(sv,x,170,k,ic,l,{w:84,ls:18,ly:24}));
+    ps.forEach(p=>p.querySelector('text:last-of-type')&&p.querySelectorAll('text').forEach(t=>t.setAttribute('fill','#fff')));
+    for(const p of ps) await A.pop(p,250);
+    const pl1=line(sv,'M780,170 L870,170','g',{hide:1}),pl2=line(sv,'M975,170 L1065,170','g',{hide:1});A.draw(pl1,200);await A.draw(pl2,200);
+    // notes go to Light and get scores
+    const chips=notes.map((n,i)=>{const c=G(sv,n._x,n._y,0);E('rect',{x:-26,y:-32,width:52,height:64,rx:10,fill:'#fff'},c);ico(c,'file-text',0,0,24,TH.dark.a);return c;});
+    for(const [i,c] of chips.entries()){c.style.opacity=1;A.to(c,{x:680+i*58,y:340},600);await A.wait(120);}
+    await A.wait(500);await A.press(ps[0]);
+    const sc=['0.2','0.9','0.7'];const badges=chips.map((c,i)=>{const b=pill(sv,680+i*58,290,i?'c':'g',null,sc[i],{size:14,h:28,w:50});return b;});
+    for(const b of badges) await A.pop(b,180);
+    await A.fade(chips[0],.25,200);await A.fade(badges[0],.25,200);
+    // Deep extracts facts from the high scorers
+    await A.press(ps[1]);
+    const facts=[['chose Postgres',925,300],['deadline Fri',925,350]].map(([t,x,y])=>pill(sv,x,y,'e','sparkles',t,{size:14,h:34}));
+    for(const f of facts) await A.pop(f,240);
+    // REM writes to MEMORY.md
+    await A.press(ps[2]);
+    const mm=doc(sv,1100,440,220,160,'c','MEMORY.md',{nsize:15});await A.pop(mm);
+    for(const f of facts){await A.to(f,{x:1100,y:440+mm._lineY,s:.85},500);f.remove();await docLine(A,mm,'c',f.textContent,{size:14,step:34});}
+  }});
+
+slide({group:'OpenClaw',title:'Hybrid search over memory',
+  sub:'Recall mixes meaning and keywords, favors recent notes and drops near-duplicates.',
+  cap:'Score = 0.7 × embedding similarity + 0.3 × BM25 keyword score, then a 30-day recency decay, then MMR removes near-duplicates before the top notes reach the model. Scores shown are illustrative.',
+  async play(A){
+    const q=pill(sv,640,40,'k','search','“which database did we pick?”',{size:18,h:46});await A.pop(q);
+    const notes=[['db decision','2d',.82,.9],['db decision (copy)','2d',.8,.88],['old db idea','60d',.78,.7],['deploy notes','5d',.35,.2],['team lunch','1d',.1,.05]];
+    const Y0=120,DY=86, cols={note:70,dense:400,bm:560,mix:760,dec:920};
+    const hdr=G(sv,0,0,0);[['dense','×0.7',cols.dense,'a'],['BM25','×0.3',cols.bm,'b'],['mix','',cols.mix,'e'],['recency','',cols.dec,'c']].forEach(([a,b,x,k])=>{txt(hdr,x+55,Y0-6,a+' '+b,{size:16,fill:TH.dark[k]});});
+    await A.fade(hdr,1,250);
+    const rows=notes.map(([n,age],i)=>{const y=Y0+30+i*DY;const g=G(sv,0,0,0);block(g,cols.note,y,280,58,'g',{white:true,r:14,depth:5,noshadow:1});ico(g,'file-text',cols.note+28,y+29,20,TH.mute);txt(g,cols.note+50,y+29,n,{a:'start',size:16});txt(g,cols.note+262,y+29,age,{a:'end',size:14,fill:TH.mute,mono:1});return g;});
+    for(const r of rows) await A.fade(r,1,150);
+    const mk=(x,y,k)=>{const b=E('rect',{x,y,width:0,height:22,rx:6,fill:TH.acc[k]},sv);return b;};
+    const W=110;
+    const out=[];
+    for(let i=0;i<notes.length;i++){const y=Y0+30+i*DY+18;const [,age,d,b]=notes[i];
+      const bd=mk(cols.dense,y,'a'),bb=mk(cols.bm,y,'b');A.attr(bd,{width:W*d},400);await A.attr(bb,{width:W*b},300);out.push({y,d,b,age:parseInt(age)});}
+    await A.wait(300);
+    for(const o of out){o.mix=.7*o.d+.3*o.b;o.bm=mk(cols.mix,o.y,'e');}
+    await all(...out.map(o=>A.attr(o.bm,{width:W*o.mix},500)));
+    for(const o of out){o.dec=o.mix*Math.pow(.5,o.age/30);o.bc=mk(cols.dec,o.y,'c');}
+    await all(...out.map(o=>A.attr(o.bc,{width:W*o.dec},500)));
+    out.forEach((o,i)=>{const t=txt(sv,cols.dec+W+14,o.y+11,o.dec.toFixed(2),{a:'start',size:15,mono:1,fill:TH.dark.c,w:700});});
+    // old note decays: highlight
+    const old=pill(sv,cols.dec+60,out[2].y+48,'c','clock','60 days old',{size:13,h:28,soft:true});await A.pop(old,250);
+    // MMR removes the duplicate
+    await A.wait(300);
+    const x=badge(sv,cols.note+270,Y0+30+1*DY+29,'d','x',{r:16});await A.pop(x,250);await A.fade(rows[1],.3,250);
+    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'MMR: duplicate',{size:13,h:26,soft:true});await A.pop(mmr,250);
+    // top results to the model
+    const llm=node(sv,1180,330,'a','cpu','model',{w:90,ls:17});await A.pop(llm);
+    for(const i of [0,3,2]){const d=dot(sv,cols.dec+W+60,out[i].y+11,'c',9);d.style.opacity=1;await A.to(d,{x:1130,y:330},400);d.remove();}
+    await A.press(llm);
+    const top=txt(sv,1180,445,'top 3',{size:17,fill:TH.dark.a});
+  }});
+
+/* ===== Big picture ===== */
+slide({group:'Big picture',title:'Same core, different extras',
+  sub:'Production harnesses converge on one core and differ in how they extend it.',
+  cap:'Every production harness here runs the ReAct loop with compaction, surgical edits and output truncation. What sets them apart is what they add on top.',
+  async play(A){
+    const H=[['pi','b','terminal',['steering','session tree']],['OpenCode','c','server',['server + SQLite','Code Mode','subagents']],['Hermes','e','sparkles',['self-written memory','learned skills','parallel workers']],['OpenClaw','d','heart-pulse',['private sessions','heartbeat','dreaming']]];
+    const xs=[480,665,850,1035], rowsY=[150,205,260,315];
+    const core=[['refresh-cw','ReAct loop'],['minimize-2','compaction'],['file-pen','surgical edits'],['scissors','output truncation']];
+    const hs=H.map(([n,k,ic],i)=>node(sv,xs[i],60,k,ic,null,{w:58}));
+    const hl=H.map(([n,k],i)=>{const t=txt(sv,xs[i],106,n,{size:17,fill:TH.dark[k]});t.style.opacity=0;return t;});
+    for(let i=0;i<4;i++){A.pop(hs[i],250);A.fade(hl[i],1,250);await A.wait(100);}
+    const bg=E('rect',{x:60,y:128,width:1100,height:214,rx:20,fill:TH.light.c,opacity:0},sv);bg.parentNode.insertBefore(bg,sv.children[1]);await A.fade(bg,1,250);
+    txt(sv,90,150-0,'shared core',{a:'start',size:14,fill:TH.dark.c,op:.0});
+    for(let r=0;r<4;r++){const g=G(sv,0,0,0);ico(g,core[r][0]==='minimize-2'?'layers':core[r][0],100,rowsY[r]+10,22,TH.dark.c);txt(g,124,rowsY[r]+10,core[r][1],{a:'start',size:18});await A.fade(g,1,150);
+      await all(...xs.map((x,i)=>A.wait(i*70).then(()=>A.pop(badge(sv,x,rowsY[r]+10,'c','check',{r:15}),200))));}
+    const ex=txt(sv,100,400,'extras',{a:'start',size:18,fill:TH.mute});ex.style.opacity=0;await A.fade(ex,1,200);
+    for(let i=0;i<4;i++){const [n,k,,extras]=H[i];for(let j=0;j<extras.length;j++){const p=pill(sv,xs[i],400+j*52,k,null,extras[j],{size:14,h:40,w:172});await A.pop(p,220);}}
+  }});
+
+slide({group:'Big picture',title:'The complete anatomy',
+  sub:'The model sits in the middle, unchanged. The harness is everything around it.',
+  cap:'Interfaces, tools, memory, planning and multi-agent orchestration turn a model that reads and writes text into an agent that acts. From words to actions.',
+  async play(A){
+    const cx=640,cy=285;
+    const llm=node(sv,cx,cy,'a','cpu','LLM',{w:120,ls:22});await A.pop(llm);
+    const parts=[['monitor','interfaces','k',-90],['wrench','tools','b',-18],['database','memory','e',54],['list-checks','planning','c',126],['users','multi-agent','d',198]];
+    const rx=330,ry=200;
+    const ring=line(sv,`M${cx+rx},${cy} A${rx},${ry} 0 1 1 ${cx+rx-.1},${cy-4}`,'g',{noarrow:1,dash:'4 14',hide:1});
+    for(const [ic,l,k,a] of parts){const r=a*Math.PI/180,x=cx+rx*Math.cos(r),y=cy+ry*Math.sin(r);
+      const n=node(sv,x,y,k,ic,l,{w:92,ls:18,ly:26});const ox=x+(x-cx)*1.2,oy=y+(y-cy)*1.2;n._x=ox;n._y=oy;place(n);n.style.opacity=0;
+      await all(A.to(n,{x,y,o:1},450,outBack));
+      const sp=line(sv,`M${cx+(x-cx)*.28},${cy+(y-cy)*.28} L${cx+(x-cx)*.72},${cy+(y-cy)*.72}`,k,{noarrow:1,sw:4,dash:'2 9',hide:1});sv.insertBefore(sp,sv.children[1]);A.draw(sp,250);
+    }
+    await A.draw(ring,600);
+    const w=pill(sv,cx,560,'k','zap','from words to actions',{size:20,h:48});await A.pop(w);
+    await A.press(llm);
+  }});
+
+/* Deck navigation: section bar, keyboard, replay, auto-play, #hash deep links. */
+(()=>{
+  const groups=[];SLIDES.forEach((s,i)=>{let g=groups.find(x=>x.name===s.group);if(!g){g={name:s.group,idx:[]};groups.push(g);}g.idx.push(i);});
+  const nav=document.getElementById('nav'), seen=new Set();
+  groups.forEach(g=>{const b=document.createElement('button');b.className='grp';b.innerHTML=`<b>${g.name}</b><span class="dots">${g.idx.map(i=>`<i data-i="${i}"></i>`).join('')}</span>`;b.onclick=e=>{const t=e.target.closest('i');go(t?+t.dataset.i:g.idx[0]);};g.el=b;nav.appendChild(b);});
+  let cur=-1, RUN=null, auto=false, autoTimer=null;
+  window.__deck={done:false,count:SLIDES.length};
+  function go(i,force){
+    i=Math.max(0,Math.min(SLIDES.length-1,i));
+    if(i===cur&&!force)return;cur=i;seen.add(i);
+    clearTimeout(autoTimer);
+    if(RUN)RUN.alive=false;
+    const S=SLIDES[i];
+    document.getElementById('num').textContent=String(i+1).padStart(2,'0')+' / '+SLIDES.length;
+    document.getElementById('ttl').textContent=S.title;
+    document.getElementById('sub').textContent=S.sub||'';
+    document.getElementById('cap').textContent=S.cap||'';
+    groups.forEach(g=>g.el.classList.toggle('on',g.idx.includes(i)));
+    nav.querySelectorAll('i').forEach(d=>{const k=+d.dataset.i;d.classList.toggle('on',k===i);d.classList.toggle('seen',seen.has(k));});
+    if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
+    sv.innerHTML='';defs();
+    const A=RUN=new Run();window.__deck.done=false;
+    S.play(A).then(()=>{if(!A.alive)return;window.__deck.done=true;if(auto&&cur<SLIDES.length-1)autoTimer=setTimeout(()=>go(cur+1),2600/SPEED);})
+      .catch(e=>{if(e!==ABORT)console.error(e);});
+  }
+  addEventListener('unhandledrejection',e=>{if(e.reason===ABORT)e.preventDefault();});
+  window.__go=go;
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  document.getElementById('replay').onclick=()=>go(cur,true);
+  const ab=document.getElementById('auto');
+  ab.onclick=()=>{auto=!auto;ab.textContent='Auto-play: '+(auto?'on':'off');if(auto&&window.__deck.done)go(cur+1);};
+  addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1);}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}else if(e.key==='r'||e.key==='R')go(cur,true);else if(e.key==='Home')go(0);else if(e.key==='End')go(SLIDES.length-1);});
+  let sx=null;sv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});sv.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));sx=null;});
+  const q=new URLSearchParams(location.search);if(q.get('speed'))SPEED=+q.get('speed');
+  addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n)go(n-1);});
+  go((parseInt(location.hash.slice(1))||1)-1);
+})();
+
+</script>
+</body>
+</html>

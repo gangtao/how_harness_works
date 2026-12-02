@@ -204,12 +204,11 @@ slide({id:'tinystages',title:'One loop, five stages',sub:'What actually happens 
     const ys=[120,205,290,375,460];
     const req=pill(sv,270,40,'k','user','“Fix auth.py”',{size:17,h:42,soft:true,tcol:TH.ink});await A.pop(req);
     const st=S.map(([t,k,w],i)=>{const g=G(sv,270,ys[i],0);block(g,-150,-30,300,60,k,{r:14,depth:6,white:w});txt(g,0,0,t,{size:20,fill:w?TH.ink:'#fff'});return g;});
-    for(const g of st) await A.pop(g,200);
-    for(let i=0;i<4;i++){const l=line(sv,`M270,${ys[i]+36} L270,${ys[i+1]-36}`,'k',{sw:3,hide:1});A.draw(l,150);}
     const back=line(sv,`M120,${ys[4]} L80,${ys[4]} L80,${ys[0]} L114,${ys[0]}`,'k',{sw:3.5,hide:1});
-    const l0=line(sv,`M270,62 L270,84`,'k',{sw:3,hide:1});await A.draw(l0,150);await A.draw(back,500);
+    const l0=line(sv,`M270,62 L270,84`,'k',{sw:3,hide:1});
     const conn=y=>{const l=E('line',{x1:426,y1:y,x2:500,y2:y,stroke:TH.greyD,'stroke-width':2.5,'stroke-dasharray':'3 6'},sv);l.style.opacity=0;return l;};
-    const hi=async(i)=>{await A.press(st[i]);};
+    // one stage at a time: arrow in, box appears, then its detail; the next stage waits for it
+    const hi=async(i)=>{if(i===0)await A.draw(l0,200);else{await A.wait(450);const l=line(sv,`M270,${ys[i-1]+36} L270,${ys[i]-36}`,'k',{sw:3,hide:1});await A.draw(l,200);}await A.pop(st[i],260);};
     // stage 1: prompt
     await hi(0);const c1=conn(ys[0]);A.fade(c1,1,200);
     const pr=G(sv,0,0,0);E('rect',{x:510,y:ys[0]-48,width:700,height:96,rx:14,fill:'#fff',stroke:TH.greyD,'stroke-width':2,'stroke-dasharray':'6 6'},pr);
@@ -217,7 +216,7 @@ slide({id:'tinystages',title:'One loop, five stages',sub:'What actually happens 
     pill(pr,575,ys[0]+22,'d',null,'user',{size:14,h:30,w:70,show:1,soft:true});txt(pr,630,ys[0]+22,'Fix auth.py',{a:'start',size:17,mono:1,w:700});
     const pt=pill(pr,1150,ys[0]-30,'k',null,'prompt',{size:14,h:28,w:80,show:1});
     await A.fade(pr,1,300);
-    await hi(1);
+    await hi(1);await A.press(st[1]);
     // stage 3: think
     await hi(2);const c3=conn(ys[2]);A.fade(c3,1,200);
     const th=G(sv,0,0,0);block(th,510,ys[2]-26,560,52,'c',{white:true,r:14,depth:5,noshadow:1});txt(th,530,ys[2],'<think> Run pytest on auth.py </think>',{a:'start',size:17,mono:1,fill:TH.dark.c,w:700});
@@ -235,6 +234,7 @@ slide({id:'tinystages',title:'One loop, five stages',sub:'What actually happens 
     txt(mem,530,ys[4]+16,'{ role: tool, content: "FAIL auth.py:42" }',{a:'start',size:15,mono:1,fill:TH.dark.b,w:700});
     await A.fade(mem,1,300);
     // loop back
+    await A.wait(450);await A.draw(back,600);
     const d=dot(sv,120,ys[4],'b',10);d.style.opacity=1;await A.along(d,[[120,ys[4]],[80,ys[4]],[80,ys[0]],[120,ys[0]]],900);await A.fade(d,0,150);await A.press(st[0]);
   }});
 

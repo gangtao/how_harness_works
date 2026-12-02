@@ -2,7 +2,14 @@
 import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
-icons = json.dumps(json.loads((src / 'icons.json').read_text()))
+import base64
+_icons = json.loads((src / 'icons.json').read_text())
+# project logos (from each project's own repo/site) as <image> data URIs, keyed logo-<name>
+for f in sorted((src / 'logos').glob('*')):
+    mime = 'image/svg+xml' if f.suffix == '.svg' else 'image/png'
+    uri = f'data:{mime};base64,' + base64.b64encode(f.read_bytes()).decode()
+    _icons['logo-' + f.stem] = f'<image href="{uri}" x="0" y="0" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>'
+icons = json.dumps(_icons)
 
 deck = (src / 'deck.html').read_text()
 slides = '\n'.join((src / f).read_text() for f in sorted(p.name for p in src.glob('slides*.js')))

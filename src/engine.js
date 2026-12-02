@@ -14,7 +14,7 @@ function E(tag,a={},p){const e=document.createElementNS(NS,tag);for(const k in a
 function G(p,x=0,y=0,o){const g=E('g',{},p);g._x=x;g._y=y;g._s=1;place(g);if(o!=null)g.style.opacity=o;return g;}
 function place(g){g.setAttribute('transform',`translate(${g._x} ${g._y}) scale(${g._s})`);}
 function txt(p,x,y,s,o={}){return E('text',{x,y,'font-size':o.size||20,'font-weight':o.w||800,fill:o.fill||TH.ink,'text-anchor':o.a||'middle','dominant-baseline':'central','font-family':o.mono?TH.mono:TH.font,text:s,opacity:o.op},p);}
-function ico(p,name,cx,cy,size,color){const px=size<=24?2:2.4;const g=E('g',{transform:`translate(${cx-size/2} ${cy-size/2}) scale(${size/24})`,fill:'none',stroke:color,'stroke-width':px*24/size,'stroke-linecap':'round','stroke-linejoin':'round'},p);g.innerHTML=ICONS[name]||'';return g;}
+function ico(p,name,cx,cy,size,color){if(name&&name.startsWith('logo-')){const g=E('g',{},p);if(color==='#fff'){const b=size*1.3;E('rect',{x:cx-b/2,y:cy-b/2,width:b,height:b,rx:b*.28,fill:'#fff'},g);}const s=size*(color==='#fff'?0.9:1);const i=E('g',{transform:`translate(${cx-s/2} ${cy-s/2}) scale(${s/24})`},g);i.innerHTML=ICONS[name]||'';return g;}const px=size<=24?2:2.4;const g=E('g',{transform:`translate(${cx-size/2} ${cy-size/2}) scale(${size/24})`,fill:'none',stroke:color,'stroke-width':px*24/size,'stroke-linecap':'round','stroke-linejoin':'round'},p);g.innerHTML=ICONS[name]||'';return g;}
 function defs(){
   const d=E('defs');
   for(const k in TH.acc){const m=E('marker',{id:'ah-'+k,viewBox:'0 0 10 10',refX:7,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'},d);E('path',{d:'M0,0 L10,5 L0,10 z',fill:TH.acc[k]},m);}
@@ -31,6 +31,7 @@ function block(p,x,y,w,h,k,o={}){
 }
 /* square icon tile with label underneath */
 function node(p,cx,cy,k,iconName,label,o={}){
+  if(iconName&&iconName.startsWith('logo-')){o={...o,white:true,isz:o.isz||Math.round((o.w||104)*.62)};}
   const w=o.w||104,h=o.h||w, g=G(p,cx,cy,o.show?1:0);
   g._b=block(g,-w/2,-h/2,w,h,k,{soft:o.soft,white:o.white,r:o.r??Math.min(24,w/4),depth:o.depth??Math.max(5,w/12),noshadow:o.noshadow});
   const icol=(o.soft||o.white)?TH.acc[k]:'#fff';

@@ -30,6 +30,7 @@ slide({id:'same4',group:'Basics',title:'Same model, four agents',
     const ys=[85,225,365,505];
     const frames=H.map(([name,k,ics],i)=>{const y=ys[i];const g=G(sv,0,0,0);block(g,420,y-50,340,100,k,{soft:true,r:22,depth:7});
       txt(g,530,y-16,name,{a:'start',size:24,fill:TH.dark[k],w:900});
+      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],722,y-16,30,TH.dark[k]);
       ics.forEach((ic,j)=>{E('circle',{cx:545+j*48,cy:y+22,r:17,fill:'#fff'},g);ico(g,ic,545+j*48,y+22,20,TH.dark[k]);});
       E('rect',{x:440,y:y-34,width:68,height:68,rx:16,fill:'#fff',opacity:.7,'stroke-dasharray':'5 6',stroke:TH.acc[k],'stroke-width':2.5},g);
       return g;});

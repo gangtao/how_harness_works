@@ -65,7 +65,7 @@ const K=v=>Math.round(v/1000)+'K', Kd=v=>(v/1000).toFixed(1)+'k', N=v=>String(Ma
 
 slide({id:'pi-intro',title:'Meet pi',sub:'A minimal terminal coding harness: four tools, a session tree, and you can steer it mid-run.',
   cap:'pi runs in one terminal process. Its four default tools are read, write, edit and bash. Sessions are saved as a branching JSONL tree, and you can type a steer message while it works.',
-  async play(A){await harnessIntro(A,{name:'pi',k:'b',icon:'terminal',tag:'minimal terminal coding',
+  async play(A){await harnessIntro(A,{name:'pi',k:'b',icon:'logo-pi',tag:'minimal terminal coding',
     stats:[[116000,'core lines',K],[1400,'Turn 1 tokens',Kd],[4,'default tools',N]],
     inputs:[['terminal','pi "Fix auth.py"',{mono:1,white:false}]],
     toolChips:['read','write','edit','bash'],note:'surgical edits · output truncation',
@@ -74,7 +74,7 @@ slide({id:'pi-intro',title:'Meet pi',sub:'A minimal terminal coding harness: fou
 
 slide({id:'oc-intro',title:'Meet OpenCode',sub:'A client-server coding harness: many front ends, one server, one shared session.',
   cap:'Terminal, desktop and web clients all talk to one HTTP server. Sessions live in a SQLite file (opencode.db). One permission rule switches between Plan and Build.',
-  async play(A){await harnessIntro(A,{name:'OpenCode',k:'c',icon:'server',tag:'client-server coding',
+  async play(A){await harnessIntro(A,{name:'OpenCode',k:'c',icon:'logo-opencode',tag:'client-server coding',
     stats:[[115000,'core lines',K],[5400,'Turn 1 tokens',Kd],[12,'default tools',N]],
     inputs:[['terminal','Terminal'],['monitor','Desktop'],['globe','Web']],mid:'Server',
     toolCount:'12 default tools',note:'Code Mode · subagents',
@@ -83,7 +83,7 @@ slide({id:'oc-intro',title:'Meet OpenCode',sub:'A client-server coding harness: 
 
 slide({id:'hermes-intro',title:'Meet Hermes',sub:'A self-improving assistant: chat apps in, skills it writes for itself, sandboxes out.',
   cap:'Hermes adds a gateway for 32 chat apps, a library of 58 skills it reads and writes, an approval model for risky actions, parallel workers and 7 sandbox backends.',
-  async play(A){await harnessIntro(A,{name:'Hermes',k:'e',icon:'sparkles',tag:'self-improving assistant',
+  async play(A){await harnessIntro(A,{name:'Hermes',k:'e',icon:'logo-hermes',tag:'self-improving assistant',
     stats:[[344000,'core lines',K],[13900,'Turn 1 tokens',Kd],[51,'core tools (21 default)',N]],
     inputs:[['terminal','Terminal'],['message-circle','32 chat apps']],mid:'Gateway',midW:220,midDx:110,direct:[0],
     toolCount:'51 core tools',note:'approval LLM · parallel workers',
@@ -92,7 +92,7 @@ slide({id:'hermes-intro',title:'Meet Hermes',sub:'A self-improving assistant: ch
 
 slide({id:'claw-intro',title:'Meet OpenClaw',sub:'An always-on personal gateway: 30+ chat channels, a heartbeat, and memory that consolidates overnight.',
   cap:'Every channel enters through one gateway. A heartbeat wakes the agent every 30 minutes. Memory is flushed to daily notes and promoted to MEMORY.md overnight. Personal and group chats run in separate sessions.',
-  async play(A){await harnessIntro(A,{name:'OpenClaw',k:'d',icon:'heart-pulse',tag:'always-on gateway',
+  async play(A){await harnessIntro(A,{name:'OpenClaw',k:'d',icon:'logo-openclaw',tag:'always-on gateway',
     stats:[[1600000,'core lines',M],[14200,'Turn 1 tokens',Kd],[67,'tools',N]],
     fan:'30+ chat channels',mid:'Gateway',
     toolCount:'67 tools',note:'main + group sessions',
@@ -181,7 +181,7 @@ slide({id:'sizes',title:'How big is each harness?',sub:'Areas drawn to scale: so
 slide({id:'layers',title:'A coding core, plus an assistant layer',sub:'All four share the coding core. Hermes and OpenClaw add a personal-assistant layer on top.',
   cap:'Coding: an AGENTS.md file, read, edit and bash tools, and a test runner. Personal assistant: chat channels, a USER.md about you, and schedules that wake the agent up.',
   async play(A){
-    const H=[['pi','b','terminal','minimal CLI'],['OpenCode','c','server','CLI, desktop, web'],['Hermes','e','sparkles','CLI + gateway'],['OpenClaw','d','heart-pulse','always-on gateway']];
+    const H=[['pi','b','logo-pi','minimal CLI'],['OpenCode','c','logo-opencode','CLI, desktop, web'],['Hermes','e','logo-hermes','CLI + gateway'],['OpenClaw','d','logo-openclaw','always-on gateway']];
     const xs=[200,490,780,1070];
     const ns=H.map(([n,k,ic,s],i)=>{const g=node(sv,xs[i],270,k,ic,n,{w:84,ls:21,ly:30,sub:s});return g;});
     for(const n of ns) await A.pop(n,250);
@@ -350,7 +350,7 @@ slide({id:'cmp-context',title:'Tokens spent before you type',sub:'Turn 1 startin
     await A.fade(ax,1,250);
     for(let i=0;i<R.length;i++){
       const [n,k,v,,tot,note]=R[i];const y=120+i*92;
-      const lab=G(sv,0,0,0);node(lab,70,y,k,['bot','terminal','server','sparkles','heart-pulse'][i],null,{w:50,show:1});txt(lab,108,y,n,{a:'start',size:20});await A.fade(lab,1,150);
+      const lab=G(sv,0,0,0);node(lab,70,y,k,['bot','logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],null,{w:50,show:1});txt(lab,108,y,n,{a:'start',size:20});await A.fade(lab,1,150);
       const segs=Array.isArray(v)?[[v[0],'b'],[v[1],'d']]:[[v,'g']];
       let x=X0;
       for(const [val,c] of segs){const r=E('rect',{x,y:y-24,width:0,height:48,rx:8,fill:TH.acc[c]},sv);const w=val*px;await A.attr(r,{width:w-3},Math.max(250,w*2.2));
@@ -369,7 +369,7 @@ slide({id:'cmp-compact',title:'When each harness compacts',sub:'On a 200k-token 
     await A.fade(lg,1,250);
     const ax=G(sv,0,0,0);for(const v of [0,50,100,150,200]){E('line',{x1:X0+v*px,y1:90,x2:X0+v*px,y2:540,stroke:TH.faint,'stroke-width':2,'stroke-dasharray':'3 7'},ax);txt(ax,X0+v*px,565,v+'k',{size:16,fill:TH.mute});}
     await A.fade(ax,1,250);
-    const rows=R.map(([n,k,o,r,note],i)=>{const y=120+i*92;const lab=G(sv,0,0,1);node(lab,70,y,k,['bot','terminal','server','sparkles','heart-pulse'][i],null,{w:50,show:1});txt(lab,108,y,n,{a:'start',size:20});
+    const rows=R.map(([n,k,o,r,note],i)=>{const y=120+i*92;const lab=G(sv,0,0,1);node(lab,70,y,k,['bot','logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],null,{w:50,show:1});txt(lab,108,y,n,{a:'start',size:20});
       E('rect',{x:X0,y:y-24,width:W,height:48,rx:8,fill:'#fff',stroke:TH.grey,'stroke-width':2,'stroke-dasharray':'6 6'},sv);
       const bar=E('rect',{x:X0,y:y-24,width:0,height:48,rx:8,fill:TH.acc.g},sv);return {y,o,r,note,bar,k};});
     // all bars fill together
@@ -393,10 +393,10 @@ slide({id:'cmp-memory',title:'Where memory lives',sub:'Session store, durable fi
     const hdr=G(sv,0,0,0);cols.forEach(([t,x])=>txt(hdr,x,40,t,{size:21}));E('line',{x1:640,y1:70,x2:640,y2:575,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 9'},hdr);E('line',{x1:960,y1:70,x2:960,y2:575,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 9'},hdr);
     await A.fade(hdr,1,250);
     const R=[['TinyAgent','k','bot',[['RAM list []','g',1]],[['none · lost on exit','g',1]],'none'],
-      ['pi','b','terminal',[['session.jsonl ⑂','b']],[['AGENTS.md (human)','g',1]],'manual /tree resume'],
-      ['OpenCode','c','server',[['opencode.db','c']],[['AGENTS.md (human)','g',1]],'shared CLI · web · app'],
-      ['Hermes','e','sparkles',[['state.db','e']],[['USER.md','b'],['MEMORY.md','b'],['SKILL.md','e']],'agent-written + learned'],
-      ['OpenClaw','d','heart-pulse',[['SQLite + 180k flush','d']],[['daily.md → MEMORY.md','b']],'vector + BM25 + dreaming']];
+      ['pi','b','logo-pi',[['session.jsonl ⑂','b']],[['AGENTS.md (human)','g',1]],'manual /tree resume'],
+      ['OpenCode','c','logo-opencode',[['opencode.db','c']],[['AGENTS.md (human)','g',1]],'shared CLI · web · app'],
+      ['Hermes','e','logo-hermes',[['state.db','e']],[['USER.md','b'],['MEMORY.md','b'],['SKILL.md','e']],'agent-written + learned'],
+      ['OpenClaw','d','logo-openclaw',[['SQLite + 180k flush','d']],[['daily.md → MEMORY.md','b']],'vector + BM25 + dreaming']];
     for(let i=0;i<R.length;i++){const [n,k,ic,ss,df,rc]=R[i];const y=115+i*96;
       const lab=G(sv,0,0,0);node(lab,70,y,k,ic,null,{w:50,show:1});txt(lab,108,y,n,{a:'start',size:20});await A.fade(lab,1,150);
       for(const [t,c,soft] of ss){const p=pill(sv,470,y,c,null,t,{size:15,h:40,w:250,mono:1,soft:!!soft,tcol:TH.mute});await A.pop(p,200);}
@@ -409,10 +409,10 @@ slide({id:'cmp-fit',title:'Which harness for what?',sub:'Best fit and the main t
   cap:'No harness wins everywhere. TinyAgent teaches, pi stays minimal, OpenCode serves many front ends, Hermes learns, OpenClaw never sleeps. Each pays for it somewhere.',
   async play(A){
     const R=[['TinyAgent','k','bot','learning ReAct from scratch','no compaction, truncation or persistence'],
-      ['pi','b','terminal','fast, minimal terminal coding','single process, no permission gate'],
-      ['OpenCode','c','server','multi-surface coding, Code Mode, subagents','heavier server, bigger Turn 1 than pi'],
-      ['Hermes','e','sparkles','self-improving assistant with skills','largest tool-schema cost (~9.9k tokens)'],
-      ['OpenClaw','d','heart-pulse','always on across 30+ apps, dreaming','largest repo (4.9M lines)']];
+      ['pi','b','logo-pi','fast, minimal terminal coding','single process, no permission gate'],
+      ['OpenCode','c','logo-opencode','multi-surface coding, Code Mode, subagents','heavier server, bigger Turn 1 than pi'],
+      ['Hermes','e','logo-hermes','self-improving assistant with skills','largest tool-schema cost (~9.9k tokens)'],
+      ['OpenClaw','d','logo-openclaw','always on across 30+ apps, dreaming','largest repo (4.9M lines)']];
     const hdr=G(sv,0,0,0);txt(hdr,560,36,'best fit',{size:19,fill:TH.dark.c});txt(hdr,1010,36,'main trade-off',{size:19,fill:TH.dark.d});await A.fade(hdr,1,200);
     for(let i=0;i<R.length;i++){const [n,k,ic,good,bad]=R[i];const y=100+i*100;
       const lab=G(sv,0,0,0);node(lab,70,y,k,ic,null,{w:56,show:1});txt(lab,112,y,n,{a:'start',size:21});await A.fade(lab,1,150);

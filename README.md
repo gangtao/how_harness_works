@@ -39,6 +39,7 @@ python3 tools/build.py
 - `src/slides1.js` … `slides4.js` one `slide({id,...})` call per slide; a later slide with the same id replaces an earlier one, and `ORDER` at the end of `slides4.js` sets the running order
 - `src/boot.js` navigation
 - `src/icons.json` [Lucide](https://lucide.dev) icon paths (ISC license)
+- `src/logos/` project logos, taken from each project's own site or repo ([pi](https://pi.dev), [OpenCode](https://github.com/sst/opencode), [Hermes Agent](https://github.com/NousResearch/hermes-agent), [OpenClaw](https://github.com/openclaw/openclaw)); they belong to their projects and are used only to identify them
 
 ## License
 

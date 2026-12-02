@@ -137,7 +137,7 @@ slide({id:'extras',group:'Big picture',title:'Same core, different extras',
   sub:'Production harnesses converge on one core and differ in how they extend it.',
   cap:'Every production harness here runs the ReAct loop with compaction, surgical edits and output truncation. What sets them apart is what they add on top.',
   async play(A){
-    const H=[['pi','b','terminal',['steering','session tree']],['OpenCode','c','server',['server + SQLite','Code Mode','subagents']],['Hermes','e','sparkles',['self-written memory','learned skills','parallel workers']],['OpenClaw','d','heart-pulse',['private sessions','heartbeat','dreaming']]];
+    const H=[['pi','b','logo-pi',['steering','session tree']],['OpenCode','c','logo-opencode',['server + SQLite','Code Mode','subagents']],['Hermes','e','logo-hermes',['self-written memory','learned skills','parallel workers']],['OpenClaw','d','logo-openclaw',['private sessions','heartbeat','dreaming']]];
     const xs=[480,665,850,1035], rowsY=[150,205,260,315];
     const core=[['refresh-cw','ReAct loop'],['minimize-2','compaction'],['file-pen','surgical edits'],['scissors','output truncation']];
     const hs=H.map(([n,k,ic],i)=>node(sv,xs[i],60,k,ic,null,{w:58}));

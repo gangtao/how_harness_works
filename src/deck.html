@@ -30,6 +30,7 @@ svg#sv{display:block;width:100%;height:auto;background:linear-gradient(180deg,#F
 .cap{padding:14px 30px 18px;font-size:clamp(14px,1.6vw,18px);font-weight:700;color:var(--ink);min-height:3.4em}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ctl button{border:0;background:var(--card);color:var(--ink);height:38px;min-width:42px;padding:0 14px;border-radius:12px;cursor:pointer;font:800 14px Nunito,"Noto Sans SC",sans-serif;box-shadow:0 3px 0 #D5DCE8}
+.ctl button.on{background:#FFB547;color:#3A2A00}
 .ctl button:active{transform:translateY(2px);box-shadow:0 1px 0 #D5DCE8}
 .ctl .sp{flex:1}
 .ctl .hint{font-size:13px;color:var(--mute);font-weight:700}
@@ -48,11 +49,12 @@ button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
   <div class="ctl">
     <button id="prev" aria-label="Previous slide">&larr;</button>
     <button id="replay">Replay</button>
+    <button id="pause" title="Pause the animation (P)">Pause</button>
     <button id="next" aria-label="Next slide">&rarr;</button>
     <button id="auto">Auto-play: off</button>
     <button id="lang" title="Switch language">中文</button>
     <span class="sp"></span>
-    <span class="hint">Keys: &larr; &rarr; to move, R to replay</span>
+    <span class="hint">Keys: &larr; &rarr; to move, P to pause, R to replay</span>
   </div>
 </div>
 <script>

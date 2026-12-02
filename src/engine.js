@@ -82,11 +82,15 @@ const fmtk=v=>(v>=1000?(Math.round(v/100)/10).toLocaleString('en-US')+'k':String
 /* ---------- animation runner ---------- */
 const ABORT={};
 let SPEED=1;
+/* virtual clock: stops while paused, so every tween and wait freezes in place */
+let PAUSED=false,_vt=0,_vl=performance.now();
+function vnow(){const n=performance.now();if(!PAUSED)_vt+=n-_vl;_vl=n;return _vt;}
+function setPaused(p){vnow();PAUSED=!!p;_vl=performance.now();}
 const io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, lin=t=>t, outBack=t=>{const c=1.6;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
 class Run{
   constructor(){this.alive=true;}
-  wait(ms){return new Promise((res,rej)=>setTimeout(()=>this.alive?res():rej(ABORT),ms/SPEED));}
-  tw(ms,fn,ease=io){return new Promise((res,rej)=>{if(!this.alive)return rej(ABORT);const t0=performance.now(),d=Math.max(1,ms/SPEED);const f=now=>{if(!this.alive)return rej(ABORT);const p=Math.max(0,Math.min(1,(now-t0)/d));fn(ease(p));p<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
+  wait(ms){return new Promise((res,rej)=>{const t0=vnow(),d=ms/SPEED;const f=()=>{if(!this.alive)return rej(ABORT);if(vnow()-t0>=d)return res();PAUSED?requestAnimationFrame(f):setTimeout(f,Math.min(50,Math.max(0,d-(vnow()-t0))));};f();});}
+  tw(ms,fn,ease=io){return new Promise((res,rej)=>{if(!this.alive)return rej(ABORT);const t0=vnow(),d=Math.max(1,ms/SPEED);const f=()=>{if(!this.alive)return rej(ABORT);const p=Math.max(0,Math.min(1,(vnow()-t0)/d));fn(ease(p));p<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
   to(g,t,ms=500,ease){const s={x:g._x,y:g._y,s:g._s,o:g.style.opacity===''?1:+g.style.opacity};return this.tw(ms,p=>{if(t.x!=null)g._x=s.x+(t.x-s.x)*p;if(t.y!=null)g._y=s.y+(t.y-s.y)*p;if(t.s!=null)g._s=s.s+(t.s-s.s)*p;place(g);if(t.o!=null)g.style.opacity=s.o+(t.o-s.o)*p;},ease);}
   fade(el,o=1,ms=350){const s=el.style.opacity===''?1:+el.style.opacity;return this.tw(ms,p=>el.style.opacity=s+(o-s)*p);}
   attr(el,t,ms=500,ease){const s={};for(const k in t)s[k]=parseFloat(el.getAttribute(k))||0;return this.tw(ms,p=>{for(const k in t)el.setAttribute(k,s[k]+(t[k]-s[k])*p);},ease);}

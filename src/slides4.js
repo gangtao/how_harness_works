@@ -488,7 +488,7 @@ slide({id:'end',title:'What to remember',sub:'Three ideas from the whole tour.',
              ['e','sparkles','Extras set them apart','Session trees, servers, skills, self-written memory, heartbeat and dreaming.']];
     const cards=C.map(([k,ic,h,d],i)=>{const x=230+i*410;const g=G(sv,x,230,0);block(g,-185,-150,370,300,k,{soft:true,r:26,depth:9});
       node(g,0,-78,k,ic,null,{w:84,show:1});txt(g,0,2,h,{size:23,w:900,fill:TH.dark[k]});
-      const out=[];if(LANG==='zh'){const z=T(d);let ln='';for(const ch of z){if(ln.length>=13&&!/[，、。；：）》”]/.test(ch)){out.push(ln);ln='';}ln+=ch;if(ln.length>=12&&/[，、；]/.test(ch)){out.push(ln);ln='';}}if(ln)out.push(ln);}else{const words=d.split(' ');let ln='';for(const w of words){if((ln+' '+w).length>30){out.push(ln);ln=w;}else ln=ln?ln+' '+w:w;}out.push(ln);}
+      const out=[];if(LANG==='zh'){const z=T(d);let ln='';for(const ch of (z.match(/[A-Za-z0-9.$_-]+ ?|./g)||[])){if(textW(ln+ch.trim(),1)>13&&!/^[，、。；：）》”]/.test(ch)){out.push(ln.trim());ln='';}ln+=ch;if(textW(ln,1)>=11&&/[，、；]$/.test(ch)){out.push(ln.trim());ln='';}}if(ln.trim())out.push(ln.trim());}else{const words=d.split(' ');let ln='';for(const w of words){if((ln+' '+w).length>30){out.push(ln);ln=w;}else ln=ln?ln+' '+w:w;}out.push(ln);}
       out.forEach((l,j)=>txt(g,0,44+j*24,l,{size:16,fill:TH.ink,w:700}));
       txt(g,-160,-126,String(i+1),{size:26,w:900,fill:TH.dark[k]});return g;});
     for(const c of cards) await A.pop(c,320);

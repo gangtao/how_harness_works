@@ -29,9 +29,8 @@ slide({id:'same4',group:'Basics',title:'Same model, four agents',
              ['OpenClaw','d',['heart-pulse','moon'],'always-on assistant','bell']];
     const ys=[85,225,365,505];
     const frames=H.map(([name,k,ics],i)=>{const y=ys[i];const g=G(sv,0,0,0);block(g,420,y-50,340,100,k,{soft:true,r:22,depth:7});
-      txt(g,530,y-16,name,{a:'start',size:24,fill:TH.dark[k],w:900});
-      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],722,y-16,30,TH.dark[k]);
-      ics.forEach((ic,j)=>{E('circle',{cx:545+j*48,cy:y+22,r:17,fill:'#fff'},g);ico(g,ic,545+j*48,y+22,20,TH.dark[k]);});
+      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],550,y,40,TH.dark[k]);
+      txt(g,586,y,name,{a:'start',size:26,fill:TH.dark[k],w:900});
       E('rect',{x:440,y:y-34,width:68,height:68,rx:16,fill:'#fff',opacity:.7,'stroke-dasharray':'5 6',stroke:TH.acc[k],'stroke-width':2.5},g);
       return g;});
     for(const f of frames) await A.fade(f,1,220);
@@ -223,7 +222,7 @@ slide({id:'sessions',group:'pi',title:'Sessions that survive, and branch',
     ids.slice(3).forEach(t=>A.fade(t,0,200));
     const back=pill(sv,1030,250,'b','rotate-ccw','back to 3',{size:17,h:42});await A.pop(back);
     await all(A.fade(sv.lastChild,1,10));
-    const br=line(sv,`M784,${pos[2][1]+6} C 900,${pos[2][1]+10} 960,350 960,${390-30}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(br,400);
+    const br=line(sv,`M782,${pos[2][1]+14} C 860,${pos[2][1]+24} 950,${pos[2][1]+16} 960,${390-30}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(br,400);
     const b4=mk(960,390,'b','4′');await A.pop(b4,260);
     const e2=line(sv,`M960,${416} L960,${470-28}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(e2,150);
     const b5=mk(960,470,'b','5′');await A.pop(b5,260);

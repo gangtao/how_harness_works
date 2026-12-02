@@ -175,7 +175,7 @@ slide({id:'sizes',title:'How big is each harness?',sub:'Areas drawn to scale: so
       await all(A.to(g,{s:1},700,outBack),A.count(cn,0,core,700,v=>(core>=1e6?M(v):core>=1e4?K(v):'~'+N(v))+(core>=1e4?' core':' lines')));
       await A.fade(rg,1,300);
     }
-    const note=txt(sv,100,base-60,'← a dot at this scale',{a:'start',size:16,fill:TH.mute});note.setAttribute('x',112);note.style.opacity=0;await A.fade(note,1,300);
+    const note=txt(sv,100,base-32,'just a dot',{size:16,fill:TH.mute});note.style.opacity=0;await A.fade(note,1,300);
   }});
 
 slide({id:'layers',title:'A coding core, plus an assistant layer',sub:'All four share the coding core. Hermes and OpenClaw add a personal-assistant layer on top.',
@@ -281,7 +281,7 @@ slide({id:'heartbeat',title:'A heartbeat every 30 minutes',sub:'OpenClaw wakes i
     const ch=G(sv,0,0,0);
     E('rect',{x:X0,y:TH_Y,width:X1-X0,height:BASE+30-TH_Y,fill:TH.light.g},ch);
     E('line',{x1:X0,y1:TH_Y,x2:X1,y2:TH_Y,stroke:TH.greyD,'stroke-width':2.5,'stroke-dasharray':'8 7'},ch);
-    txt(ch,X0+250,TH_Y-16,'notify threshold',{size:16,fill:TH.mute});txt(ch,X0+120,TH_Y+24,'quiet zone',{size:15,fill:TH.greyD});
+    txt(ch,X0+250,TH_Y-16,'notify threshold',{size:16,fill:TH.mute});txt(ch,X0+250,TH_Y+24,'quiet zone',{size:15,fill:TH.greyD});
     E('line',{x1:X0,y1:BASE+30,x2:X1,y2:BASE+30,stroke:TH.ink,'stroke-width':3},ch);
     for(const m of [480,510,540,570]){E('line',{x1:tx(m),y1:BASE+30,x2:tx(m),y2:BASE+40,stroke:TH.ink,'stroke-width':3},ch);txt(ch,tx(m),BASE+62,`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,{size:17,mono:1,w:700});}
     await A.fade(ch,1,300);
@@ -354,7 +354,7 @@ slide({id:'cmp-context',title:'Tokens spent before you type',sub:'Turn 1 startin
       const segs=Array.isArray(v)?[[v[0],'b'],[v[1],'d']]:[[v,'g']];
       let x=X0;
       for(const [val,c] of segs){const r=E('rect',{x,y:y-24,width:0,height:48,rx:8,fill:TH.acc[c]},sv);const w=val*px;await A.attr(r,{width:w-3},Math.max(250,w*2.2));
-        if(w>70){const t=txt(sv,x+w/2,y,(val/1000).toFixed(1)+'k',{size:16,fill:'#fff'});}x+=w;}
+        if(w>70&&c!=='g'){const t=txt(sv,x+w/2,y,(val/1000).toFixed(1)+'k',{size:16,fill:'#fff'});}x+=w;}
       const t=txt(sv,x+16,y,tot,{a:'start',size:20,w:900});const t2=txt(sv,x+16+tot.length*12+12,y,'('+note+')',{a:'start',size:16,fill:TH.mute,w:700});
     }
     const hl=pill(sv,X0+9900*px/2+4000*px,200,'d',null,'Hermes: 2.5× prompt in tool schemas',{size:15,h:36,soft:true});
@@ -473,4 +473,43 @@ const ORDER=[
   ['Hermes',['hermes-intro','hmemory','skills','learn','parallel']],
   ['OpenClaw',['claw-intro','gateway','heartbeat','dream','search']],
   ['Compare',['cmp-context','cmp-compact','cmp-memory','cmp-fit','extras','anatomy']]];
-(()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();
+/* concise text: no subtitle, one short takeaway per slide */
+const CAP={
+ "title": "Based on Maarten Grootendorst’s “A Visual Guide to Agent Harnesses”. Use ← → to move.",
+ "same4": "The harness shapes the agent as much as the model does.",
+ "agentloop": "Ask, act, read the feedback, repeat, then answer.",
+ "modelharness": "Same model weights + a different harness = a different agent.",
+ "sizes": "Drawn to scale, in source lines. Solid = core harness, dashed = whole repository.",
+ "layers": "All four code. Hermes and OpenClaw add a personal-assistant layer on top.",
+ "tiny-intro": "The teaching baseline: six small Python modules, about 600 lines.",
+ "react": "Reason, act, observe. Repeat until the model says “done”.",
+ "tinystages": "Each pass: build the prompt, reason, call a tool, save the result.",
+ "pi-intro": "One terminal process, four tools, a branching session file.",
+ "compaction": "At 184k tokens, old turns become a summary. The newest 20k stay word for word.",
+ "sessions": "Every entry stores its parent’s id, so you can go back and branch, like git.",
+ "edit": "Replace the one line that changes instead of rewriting the file.",
+ "logs": "The model gets the last 2,000 lines. The full log stays on disk to search later.",
+ "steering": "A steer lands before the next LLM call. A follow-up waits for the turn to end.",
+ "oc-intro": "Many front ends, one server, one session stored in SQLite.",
+ "server": "Close the terminal and the same session carries on in the web app.",
+ "codemode": "One script chains several tools: one round trip to the model instead of three.",
+ "plan": "Same loop, same tools. Plan mode only blocks edits, except to plan.md.",
+ "subagents": "A read-only subagent reads 40k tokens and hands back about 200.",
+ "hermes-intro": "Chat apps in, skills it writes itself, sandboxes out.",
+ "hmemory": "Hermes writes its own notes: USER.md about you, MEMORY.md about the machine.",
+ "skills": "Each skill costs about 30 tokens until it is called, then about 1,200.",
+ "learn": "After a task with more than 10 tool calls, a reviewer saves it as a skill.",
+ "parallel": "Workers run at once, each in its own context, and return summaries.",
+ "claw-intro": "Always on: 30+ chat channels, a heartbeat, and memory that consolidates overnight.",
+ "gateway": "Direct messages share one main session. Each group chat is walled off.",
+ "heartbeat": "It wakes every 30 minutes and stays quiet unless something crosses the threshold.",
+ "dream": "Facts are flushed to a daily file. Overnight, dreaming keeps what matters and prunes the rest.",
+ "search": "0.7 × meaning + 0.3 × keywords, a 30-day recency decay, then duplicates drop. Scores are illustrative.",
+ "cmp-context": "Hermes pays for tool schemas. OpenClaw pays for workspace files.",
+ "cmp-compact": "The four production harnesses compact between 150k and 184k. TinyAgent never does.",
+ "cmp-memory": "From nothing kept, to files you write, to memory the agent writes itself.",
+ "cmp-fit": "No harness wins everywhere. Each strength has a cost.",
+ "extras": "One shared core. The extras set each harness apart.",
+ "anatomy": "The LLM stays the same. Everything around it is the harness."
+};
+(()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;s.sub='';if(CAP[id])s.cap=CAP[id];out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();

@@ -125,7 +125,7 @@ slide({id:'subagents',group:'OpenCode',title:'Subagents keep the context clean',
     const fl=txt(sv,274,540,'25 files',{size:19,fill:TH.mute});fl.style.opacity=0;A.fade(fl,1,200);
     let k=0;
     await all(...files.map((f,i)=>A.wait(i*70).then(()=>A.to(f,{x:700,y:300,s:.3,o:0},420)).then(()=>{k++;const w=(SW-6)*k/25;sf.setAttribute('width',w);st.textContent=fmtk(40000*k/25);})));
-    st.textContent='40k tokens';await A.press(sub);
+    st.textContent='40k tokens · 25 files';A.fade(fl,0,200);await A.press(sub);
     // summary back to main
     const s=pill(sv,700,300,'c','list','summary ~200 tokens',{size:16,h:40});s.style.opacity=1;
     await A.to(s,{x:X0+30*px+120,y:Y+H+46},800);
@@ -150,7 +150,7 @@ slide({id:'hmemory',group:'Hermes',title:'Memory it writes itself',
     const chat=node(sv,560,300,'e','message-circle','conversation',{w:96,ls:17});await A.pop(chat);
     const um=doc(sv,980,175,330,200,'a','USER.md',{icon:'user'});const mm=doc(sv,980,435,330,200,'c','MEMORY.md',{icon:'server'});
     await A.pop(um);await A.pop(mm);
-    const ut=txt(sv,1170,175,'you',{a:'start',size:15,fill:TH.dark.a});const mt=txt(sv,1170,435,'machine',{a:'start',size:15,fill:TH.dark.c});
+    const ut=txt(sv,1160,175,'about you',{a:'start',size:15,fill:TH.dark.a});const mt=txt(sv,1160,435,'about the',{a:'start',size:15,fill:TH.dark.c});txt(sv,1160,455,'machine',{a:'start',size:15,fill:TH.dark.c}).style.opacity=mt.style.opacity;
     const facts=[['prefers pytest','a',um],['short replies','a',um],['monorepo layout','c',mm],['CI runner is slow','c',mm]];
     for(const [f,k,d] of facts){
       const p=pill(sv,560,300,k,'pen-line',f,{size:15,h:36});await A.pop(p,220);

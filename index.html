@@ -21,12 +21,13 @@ nav .dots i{flex:1;height:6px;border-radius:3px;background:var(--rule);transitio
 nav .dots i.seen{background:#A9B7CF}
 nav .dots i.on{background:var(--ink)}
 .stage{position:relative;background:var(--card);border-radius:22px;box-shadow:0 12px 30px rgba(38,50,74,.10),0 3px 0 #D5DCE8;overflow:hidden}
-.head{padding:20px 30px 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.head{padding:20px 30px 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .head .num{font:700 14px "JetBrains Mono",monospace;color:var(--mute)}
 .head h1{margin:0;font-size:clamp(22px,3vw,34px);font-weight:900;line-height:1.15}
 .head p{margin:0;flex-basis:100%;color:var(--mute);font-weight:700;font-size:clamp(13px,1.5vw,16px)}
 svg#sv{display:block;width:100%;height:auto;background:linear-gradient(180deg,#F7F9FC,#EEF2F7)}
-.cap{padding:12px 30px 18px;font-size:clamp(14px,1.6vw,18px);font-weight:700;color:var(--ink);min-height:3.4em}
+#sub:empty{display:none}
+.cap{padding:14px 30px 18px;font-size:clamp(15px,1.8vw,20px);font-weight:700;color:var(--ink);min-height:1.6em}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ctl button{border:0;background:var(--card);color:var(--ink);height:38px;min-width:42px;padding:0 14px;border-radius:12px;cursor:pointer;font:800 14px Nunito,sans-serif;box-shadow:0 3px 0 #D5DCE8}
 .ctl button:active{transform:translateY(2px);box-shadow:0 1px 0 #D5DCE8}
@@ -195,9 +196,8 @@ slide({id:'same4',group:'Basics',title:'Same model, four agents',
              ['OpenClaw','d',['heart-pulse','moon'],'always-on assistant','bell']];
     const ys=[85,225,365,505];
     const frames=H.map(([name,k,ics],i)=>{const y=ys[i];const g=G(sv,0,0,0);block(g,420,y-50,340,100,k,{soft:true,r:22,depth:7});
-      txt(g,530,y-16,name,{a:'start',size:24,fill:TH.dark[k],w:900});
-      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],722,y-16,30,TH.dark[k]);
-      ics.forEach((ic,j)=>{E('circle',{cx:545+j*48,cy:y+22,r:17,fill:'#fff'},g);ico(g,ic,545+j*48,y+22,20,TH.dark[k]);});
+      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],550,y,40,TH.dark[k]);
+      txt(g,586,y,name,{a:'start',size:26,fill:TH.dark[k],w:900});
       E('rect',{x:440,y:y-34,width:68,height:68,rx:16,fill:'#fff',opacity:.7,'stroke-dasharray':'5 6',stroke:TH.acc[k],'stroke-width':2.5},g);
       return g;});
     for(const f of frames) await A.fade(f,1,220);
@@ -389,7 +389,7 @@ slide({id:'sessions',group:'pi',title:'Sessions that survive, and branch',
     ids.slice(3).forEach(t=>A.fade(t,0,200));
     const back=pill(sv,1030,250,'b','rotate-ccw','back to 3',{size:17,h:42});await A.pop(back);
     await all(A.fade(sv.lastChild,1,10));
-    const br=line(sv,`M784,${pos[2][1]+6} C 900,${pos[2][1]+10} 960,350 960,${390-30}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(br,400);
+    const br=line(sv,`M782,${pos[2][1]+14} C 860,${pos[2][1]+24} 950,${pos[2][1]+16} 960,${390-30}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(br,400);
     const b4=mk(960,390,'b','4′');await A.pop(b4,260);
     const e2=line(sv,`M960,${416} L960,${470-28}`,'b',{noarrow:1,sw:4,hide:1});await A.draw(e2,150);
     const b5=mk(960,470,'b','5′');await A.pop(b5,260);
@@ -612,7 +612,7 @@ slide({id:'subagents',group:'OpenCode',title:'Subagents keep the context clean',
     const fl=txt(sv,274,540,'25 files',{size:19,fill:TH.mute});fl.style.opacity=0;A.fade(fl,1,200);
     let k=0;
     await all(...files.map((f,i)=>A.wait(i*70).then(()=>A.to(f,{x:700,y:300,s:.3,o:0},420)).then(()=>{k++;const w=(SW-6)*k/25;sf.setAttribute('width',w);st.textContent=fmtk(40000*k/25);})));
-    st.textContent='40k tokens';await A.press(sub);
+    st.textContent='40k tokens · 25 files';A.fade(fl,0,200);await A.press(sub);
     // summary back to main
     const s=pill(sv,700,300,'c','list','summary ~200 tokens',{size:16,h:40});s.style.opacity=1;
     await A.to(s,{x:X0+30*px+120,y:Y+H+46},800);
@@ -637,7 +637,7 @@ slide({id:'hmemory',group:'Hermes',title:'Memory it writes itself',
     const chat=node(sv,560,300,'e','message-circle','conversation',{w:96,ls:17});await A.pop(chat);
     const um=doc(sv,980,175,330,200,'a','USER.md',{icon:'user'});const mm=doc(sv,980,435,330,200,'c','MEMORY.md',{icon:'server'});
     await A.pop(um);await A.pop(mm);
-    const ut=txt(sv,1170,175,'you',{a:'start',size:15,fill:TH.dark.a});const mt=txt(sv,1170,435,'machine',{a:'start',size:15,fill:TH.dark.c});
+    const ut=txt(sv,1160,175,'about you',{a:'start',size:15,fill:TH.dark.a});const mt=txt(sv,1160,435,'about the',{a:'start',size:15,fill:TH.dark.c});txt(sv,1160,455,'machine',{a:'start',size:15,fill:TH.dark.c}).style.opacity=mt.style.opacity;
     const facts=[['prefers pytest','a',um],['short replies','a',um],['monorepo layout','c',mm],['CI runner is slow','c',mm]];
     for(const [f,k,d] of facts){
       const p=pill(sv,560,300,k,'pen-line',f,{size:15,h:36});await A.pop(p,220);
@@ -829,7 +829,7 @@ slide({id:'search',group:'OpenClaw',title:'Hybrid search over memory',
     const q=pill(sv,640,40,'k','search','“which database did we pick?”',{size:18,h:46});await A.pop(q);
     const notes=[['db decision','2d',.82,.9],['db decision (copy)','2d',.8,.88],['old db idea','60d',.78,.7],['deploy notes','5d',.35,.2],['team lunch','1d',.1,.05]];
     const Y0=120,DY=86, cols={note:70,dense:400,bm:560,mix:760,dec:920};
-    const hdr=G(sv,0,0,0);[['dense','×0.7',cols.dense,'a'],['BM25','×0.3',cols.bm,'b'],['mix','',cols.mix,'e'],['recency','',cols.dec,'c']].forEach(([a,b,x,k])=>{txt(hdr,x+55,Y0-6,a+' '+b,{size:16,fill:TH.dark[k]});});
+    const hdr=G(sv,0,0,0);[['meaning','×0.7',cols.dense,'a'],['keywords','×0.3',cols.bm,'b'],['combined','',cols.mix,'e'],['recency','',cols.dec,'c']].forEach(([a,b,x,k])=>{txt(hdr,x+55,Y0-6,a+' '+b,{size:16,fill:TH.dark[k]});});
     await A.fade(hdr,1,250);
     const rows=notes.map(([n,age],i)=>{const y=Y0+30+i*DY;const g=G(sv,0,0,0);block(g,cols.note,y,280,58,'g',{white:true,r:14,depth:5,noshadow:1});ico(g,'file-text',cols.note+28,y+29,20,TH.mute);txt(g,cols.note+50,y+29,n,{a:'start',size:16});txt(g,cols.note+262,y+29,age,{a:'end',size:14,fill:TH.mute,mono:1});return g;});
     for(const r of rows) await A.fade(r,1,150);
@@ -849,7 +849,7 @@ slide({id:'search',group:'OpenClaw',title:'Hybrid search over memory',
     // MMR removes the duplicate
     await A.wait(300);
     const x=badge(sv,cols.note+270,Y0+30+1*DY+29,'d','x',{r:16});await A.pop(x,250);await A.fade(rows[1],.3,250);
-    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'MMR: duplicate',{size:13,h:26,soft:true});await A.pop(mmr,250);
+    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'near-duplicate',{size:13,h:26,soft:true});await A.pop(mmr,250);
     // top results to the model
     const llm=node(sv,1180,330,'a','cpu','model',{w:90,ls:17});await A.pop(llm);
     for(const i of [0,3,2]){const d=dot(sv,cols.dec+W+60,out[i].y+11,'c',9);d.style.opacity=1;await A.to(d,{x:1130,y:330},400);d.remove();}
@@ -1072,7 +1072,7 @@ slide({id:'sizes',title:'How big is each harness?',sub:'Areas drawn to scale: so
       await all(A.to(g,{s:1},700,outBack),A.count(cn,0,core,700,v=>(core>=1e6?M(v):core>=1e4?K(v):'~'+N(v))+(core>=1e4?' core':' lines')));
       await A.fade(rg,1,300);
     }
-    const note=txt(sv,100,base-60,'← a dot at this scale',{a:'start',size:16,fill:TH.mute});note.setAttribute('x',112);note.style.opacity=0;await A.fade(note,1,300);
+    const note=txt(sv,100,base-32,'just a dot',{size:16,fill:TH.mute});note.style.opacity=0;await A.fade(note,1,300);
   }});
 
 slide({id:'layers',title:'A coding core, plus an assistant layer',sub:'All four share the coding core. Hermes and OpenClaw add a personal-assistant layer on top.',
@@ -1178,7 +1178,7 @@ slide({id:'heartbeat',title:'A heartbeat every 30 minutes',sub:'OpenClaw wakes i
     const ch=G(sv,0,0,0);
     E('rect',{x:X0,y:TH_Y,width:X1-X0,height:BASE+30-TH_Y,fill:TH.light.g},ch);
     E('line',{x1:X0,y1:TH_Y,x2:X1,y2:TH_Y,stroke:TH.greyD,'stroke-width':2.5,'stroke-dasharray':'8 7'},ch);
-    txt(ch,X0+250,TH_Y-16,'notify threshold',{size:16,fill:TH.mute});txt(ch,X0+120,TH_Y+24,'quiet zone',{size:15,fill:TH.greyD});
+    txt(ch,X0+250,TH_Y-16,'notify threshold',{size:16,fill:TH.mute});txt(ch,X0+250,TH_Y+24,'quiet zone',{size:15,fill:TH.greyD});
     E('line',{x1:X0,y1:BASE+30,x2:X1,y2:BASE+30,stroke:TH.ink,'stroke-width':3},ch);
     for(const m of [480,510,540,570]){E('line',{x1:tx(m),y1:BASE+30,x2:tx(m),y2:BASE+40,stroke:TH.ink,'stroke-width':3},ch);txt(ch,tx(m),BASE+62,`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,{size:17,mono:1,w:700});}
     await A.fade(ch,1,300);
@@ -1251,7 +1251,7 @@ slide({id:'cmp-context',title:'Tokens spent before you type',sub:'Turn 1 startin
       const segs=Array.isArray(v)?[[v[0],'b'],[v[1],'d']]:[[v,'g']];
       let x=X0;
       for(const [val,c] of segs){const r=E('rect',{x,y:y-24,width:0,height:48,rx:8,fill:TH.acc[c]},sv);const w=val*px;await A.attr(r,{width:w-3},Math.max(250,w*2.2));
-        if(w>70){const t=txt(sv,x+w/2,y,(val/1000).toFixed(1)+'k',{size:16,fill:'#fff'});}x+=w;}
+        if(w>70&&c!=='g'){const t=txt(sv,x+w/2,y,(val/1000).toFixed(1)+'k',{size:16,fill:'#fff'});}x+=w;}
       const t=txt(sv,x+16,y,tot,{a:'start',size:20,w:900});const t2=txt(sv,x+16+tot.length*12+12,y,'('+note+')',{a:'start',size:16,fill:TH.mute,w:700});
     }
     const hl=pill(sv,X0+9900*px/2+4000*px,200,'d',null,'Hermes: 2.5× prompt in tool schemas',{size:15,h:36,soft:true});
@@ -1370,7 +1370,46 @@ const ORDER=[
   ['Hermes',['hermes-intro','hmemory','skills','learn','parallel']],
   ['OpenClaw',['claw-intro','gateway','heartbeat','dream','search']],
   ['Compare',['cmp-context','cmp-compact','cmp-memory','cmp-fit','extras','anatomy']]];
-(()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();
+/* concise text: no subtitle, one short takeaway per slide */
+const CAP={
+ "title": "Based on Maarten Grootendorst’s “A Visual Guide to Agent Harnesses”. Use ← → to move.",
+ "same4": "The harness shapes the agent as much as the model does.",
+ "agentloop": "Ask, act, read the feedback, repeat, then answer.",
+ "modelharness": "Same model weights + a different harness = a different agent.",
+ "sizes": "Drawn to scale, in source lines. Solid = core harness, dashed = whole repository.",
+ "layers": "All four code. Hermes and OpenClaw add a personal-assistant layer on top.",
+ "tiny-intro": "The teaching baseline: six small Python modules, about 600 lines.",
+ "react": "Reason, act, observe. Repeat until the model says “done”.",
+ "tinystages": "Each pass: build the prompt, reason, call a tool, save the result.",
+ "pi-intro": "One terminal process, four tools, a branching session file.",
+ "compaction": "At 184k tokens, old turns become a summary. The newest 20k stay word for word.",
+ "sessions": "Every entry stores its parent’s id, so you can go back and branch, like git.",
+ "edit": "Replace the one line that changes instead of rewriting the file.",
+ "logs": "The model gets the last 2,000 lines. The full log stays on disk to search later.",
+ "steering": "A steer lands before the next LLM call. A follow-up waits for the turn to end.",
+ "oc-intro": "Many front ends, one server, one session stored in SQLite.",
+ "server": "Close the terminal and the same session carries on in the web app.",
+ "codemode": "One script chains several tools: one round trip to the model instead of three.",
+ "plan": "Same loop, same tools. Plan mode only blocks edits, except to plan.md.",
+ "subagents": "A read-only subagent reads 40k tokens and hands back about 200.",
+ "hermes-intro": "Chat apps in, skills it writes itself, sandboxes out.",
+ "hmemory": "Hermes writes its own notes: USER.md about you, MEMORY.md about the machine.",
+ "skills": "Each skill costs about 30 tokens until it is called, then about 1,200.",
+ "learn": "After a task with more than 10 tool calls, a reviewer saves it as a skill.",
+ "parallel": "Workers run at once, each in its own context, and return summaries.",
+ "claw-intro": "Always on: 30+ chat channels, a heartbeat, and memory that consolidates overnight.",
+ "gateway": "Direct messages share one main session. Each group chat is walled off.",
+ "heartbeat": "It wakes every 30 minutes and stays quiet unless something crosses the threshold.",
+ "dream": "Facts are flushed to a daily file. Overnight, dreaming keeps what matters and prunes the rest.",
+ "search": "0.7 × meaning + 0.3 × keywords, a 30-day recency decay, then duplicates drop. Scores are illustrative.",
+ "cmp-context": "Hermes pays for tool schemas. OpenClaw pays for workspace files.",
+ "cmp-compact": "The four production harnesses compact between 150k and 184k. TinyAgent never does.",
+ "cmp-memory": "From nothing kept, to files you write, to memory the agent writes itself.",
+ "cmp-fit": "No harness wins everywhere. Each strength has a cost.",
+ "extras": "One shared core. The extras set each harness apart.",
+ "anatomy": "The LLM stays the same. Everything around it is the harness."
+};
+(()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;s.sub='';if(CAP[id])s.cap=CAP[id];out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();
 
 /* Deck navigation: section bar, keyboard, replay, auto-play, #hash deep links. */
 (()=>{

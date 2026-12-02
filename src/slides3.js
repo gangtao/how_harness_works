@@ -104,7 +104,7 @@ slide({id:'search',group:'OpenClaw',title:'Hybrid search over memory',
     const q=pill(sv,640,40,'k','search','“which database did we pick?”',{size:18,h:46});await A.pop(q);
     const notes=[['db decision','2d',.82,.9],['db decision (copy)','2d',.8,.88],['old db idea','60d',.78,.7],['deploy notes','5d',.35,.2],['team lunch','1d',.1,.05]];
     const Y0=120,DY=86, cols={note:70,dense:400,bm:560,mix:760,dec:920};
-    const hdr=G(sv,0,0,0);[['dense','×0.7',cols.dense,'a'],['BM25','×0.3',cols.bm,'b'],['mix','',cols.mix,'e'],['recency','',cols.dec,'c']].forEach(([a,b,x,k])=>{txt(hdr,x+55,Y0-6,a+' '+b,{size:16,fill:TH.dark[k]});});
+    const hdr=G(sv,0,0,0);[['meaning','×0.7',cols.dense,'a'],['keywords','×0.3',cols.bm,'b'],['combined','',cols.mix,'e'],['recency','',cols.dec,'c']].forEach(([a,b,x,k])=>{txt(hdr,x+55,Y0-6,a+' '+b,{size:16,fill:TH.dark[k]});});
     await A.fade(hdr,1,250);
     const rows=notes.map(([n,age],i)=>{const y=Y0+30+i*DY;const g=G(sv,0,0,0);block(g,cols.note,y,280,58,'g',{white:true,r:14,depth:5,noshadow:1});ico(g,'file-text',cols.note+28,y+29,20,TH.mute);txt(g,cols.note+50,y+29,n,{a:'start',size:16});txt(g,cols.note+262,y+29,age,{a:'end',size:14,fill:TH.mute,mono:1});return g;});
     for(const r of rows) await A.fade(r,1,150);
@@ -124,7 +124,7 @@ slide({id:'search',group:'OpenClaw',title:'Hybrid search over memory',
     // MMR removes the duplicate
     await A.wait(300);
     const x=badge(sv,cols.note+270,Y0+30+1*DY+29,'d','x',{r:16});await A.pop(x,250);await A.fade(rows[1],.3,250);
-    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'MMR: duplicate',{size:13,h:26,soft:true});await A.pop(mmr,250);
+    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'near-duplicate',{size:13,h:26,soft:true});await A.pop(mmr,250);
     // top results to the model
     const llm=node(sv,1180,330,'a','cpu','model',{w:90,ls:17});await A.pop(llm);
     for(const i of [0,3,2]){const d=dot(sv,cols.dec+W+60,out[i].y+11,'c',9);d.style.opacity=1;await A.to(d,{x:1130,y:330},400);d.remove();}

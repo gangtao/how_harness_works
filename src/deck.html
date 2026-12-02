@@ -21,12 +21,13 @@ nav .dots i{flex:1;height:6px;border-radius:3px;background:var(--rule);transitio
 nav .dots i.seen{background:#A9B7CF}
 nav .dots i.on{background:var(--ink)}
 .stage{position:relative;background:var(--card);border-radius:22px;box-shadow:0 12px 30px rgba(38,50,74,.10),0 3px 0 #D5DCE8;overflow:hidden}
-.head{padding:20px 30px 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.head{padding:20px 30px 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .head .num{font:700 14px "JetBrains Mono",monospace;color:var(--mute)}
 .head h1{margin:0;font-size:clamp(22px,3vw,34px);font-weight:900;line-height:1.15}
 .head p{margin:0;flex-basis:100%;color:var(--mute);font-weight:700;font-size:clamp(13px,1.5vw,16px)}
 svg#sv{display:block;width:100%;height:auto;background:linear-gradient(180deg,#F7F9FC,#EEF2F7)}
-.cap{padding:12px 30px 18px;font-size:clamp(14px,1.6vw,18px);font-weight:700;color:var(--ink);min-height:3.4em}
+#sub:empty{display:none}
+.cap{padding:14px 30px 18px;font-size:clamp(15px,1.8vw,20px);font-weight:700;color:var(--ink);min-height:1.6em}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ctl button{border:0;background:var(--card);color:var(--ink);height:38px;min-width:42px;padding:0 14px;border-radius:12px;cursor:pointer;font:800 14px Nunito,sans-serif;box-shadow:0 3px 0 #D5DCE8}
 .ctl button:active{transform:translateY(2px);box-shadow:0 1px 0 #D5DCE8}

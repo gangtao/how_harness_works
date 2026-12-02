@@ -170,7 +170,7 @@ slide({id:'sizes',title:'How big is each harness?',sub:'Areas drawn to scale: so
       const sc=Math.max(5,k*Math.sqrt(core)), sr=k*Math.sqrt(repo);
       const rg=E('rect',{x:x-sr/2,y:base-sr,width:sr,height:sr,fill:'#fff',stroke:TH.greyD,'stroke-width':2,'stroke-dasharray':'6 6',opacity:0},sv);
       const g=G(sv,x,base,0);const b=block(g,-sc/2,-sc,sc,sc,c,{r:Math.min(16,sc/5),depth:Math.max(2,Math.min(8,sc/12)),noshadow:sc<20});
-      const lab=G(sv,x,0,0);txt(lab,0,base+40,n,{size:21});const cn=txt(lab,0,base+70,'0',{size:18,fill:TH.dark[c]});txt(lab,0,base+96,repo>core?'('+(repo>=1e6?M(repo):K(repo))+' repo)':'(educational)',{size:15,fill:TH.mute,w:700});
+      const lab=G(sv,x,0,0);const hw=n.length*6.4;txt(lab,17,base+40,n,{size:21});ico(lab,{pi:'logo-pi',OpenCode:'logo-opencode',Hermes:'logo-hermes',OpenClaw:'logo-openclaw'}[n]||'bot',-hw-6,base+39,26,TH.dark[c]);const cn=txt(lab,0,base+70,'0',{size:18,fill:TH.dark[c]});txt(lab,0,base+96,repo>core?'('+(repo>=1e6?M(repo):K(repo))+' repo)':'(educational)',{size:15,fill:TH.mute,w:700});
       g._s=.01;place(g);g.style.opacity=1;A.fade(lab,1,200);
       await all(A.to(g,{s:1},700,outBack),A.count(cn,0,core,700,v=>(core>=1e6?M(v):core>=1e4?K(v):'~'+N(v))+(core>=1e4?' core':' lines')));
       await A.fade(rg,1,300);

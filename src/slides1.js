@@ -1,5 +1,5 @@
 /* ===== Basics ===== */
-slide({group:'Basics',title:'How agent harnesses work',
+slide({id:'title',group:'Basics',title:'How agent harnesses work',
   sub:'A visual walk through TinyAgent, pi, OpenCode, Hermes and OpenClaw.',
   cap:'Based on Maarten Grootendorst, “A Visual Guide to Agent Harnesses” (Nov 2026). Use ← → to move between slides.',
   async play(A){
@@ -17,7 +17,7 @@ slide({group:'Basics',title:'How agent harnesses work',
     await A.press(llm);
   }});
 
-slide({group:'Basics',title:'Same model, four agents',
+slide({id:'same4',group:'Basics',title:'Same model, four agents',
   sub:'Drop one LLM into four harnesses and you get four very different agents.',
   cap:'The harness decides what the model can see, do and remember, so it shapes the agent as much as the model does.',
   async play(A){
@@ -43,7 +43,7 @@ slide({group:'Basics',title:'Same model, four agents',
     await A.pop(n);
   }});
 
-slide({group:'Basics',title:'Model + harness = agent',
+slide({id:'modelharness',group:'Basics',title:'Model + harness = agent',
   sub:'The model is stateless: tokens in, tokens out. The harness does everything else.',
   cap:'The harness builds the prompt, runs tools, stores sessions and enforces guardrails around an unchanged model.',
   async play(A){
@@ -71,7 +71,7 @@ slide({group:'Basics',title:'Model + harness = agent',
     await A.pop(tag);
   }});
 
-slide({group:'Basics',title:'A coding core, plus an assistant layer',
+slide({id:'layers',group:'Basics',title:'A coding core, plus an assistant layer',
   sub:'From 600 lines to production size, and from coding tool to personal assistant.',
   cap:'All four share a coding core (read, edit, run code). Hermes and OpenClaw add a personal-assistant layer: chat apps, personal memory and scheduled wake-ups.',
   async play(A){
@@ -103,7 +103,7 @@ slide({group:'Basics',title:'A coding core, plus an assistant layer',
   }});
 
 /* ===== TinyAgent ===== */
-slide({group:'TinyAgent',title:'The ReAct loop',
+slide({id:'react',group:'TinyAgent',title:'The ReAct loop',
   sub:'TinyAgent: about 600 lines of Python, and the same loop every harness runs.',
   cap:'Reason, call a tool, observe the result, repeat until the model says “done”. TinyAgent’s whole step function is under 20 lines.',
   async play(A){
@@ -153,7 +153,7 @@ slide({group:'TinyAgent',title:'The ReAct loop',
   }});
 
 /* ===== pi ===== */
-slide({group:'pi',title:'Compaction',
+slide({id:'compaction',group:'pi',title:'Compaction',
   sub:'pi on a 200k-token context window: summarize the old, keep the new.',
   cap:'At 184k tokens, an LLM summarizes turns 1–38. The newest 20k tokens stay word for word, and the session keeps going.',
   async play(A){
@@ -192,7 +192,7 @@ slide({group:'pi',title:'Compaction',
     await A.fade(l1,1,300);await A.fade(l2,1,300);await A.fade(l3,1,400);
   }});
 
-slide({group:'pi',title:'Sessions that survive, and branch',
+slide({id:'sessions',group:'pi',title:'Sessions that survive, and branch',
   sub:'TinyAgent keeps messages in RAM. pi appends every turn to session.jsonl.',
   cap:'Each pi entry stores its own id and its parent’s id, so the log is a tree: you can go back to any turn and branch from it, much like git.',
   async play(A){
@@ -229,7 +229,7 @@ slide({group:'pi',title:'Sessions that survive, and branch',
     const t2=txt(sv,1000,430,'new branch',{a:'start',size:18,fill:TH.dark.b});t2.style.opacity=0;await A.fade(t2,1,300);
   }});
 
-slide({group:'pi',title:'Edit a line, not the file',
+slide({id:'edit',group:'pi',title:'Edit a line, not the file',
   sub:'How much the model has to write for a one-line fix.',
   cap:'TinyAgent rewrites the whole file. pi’s edit tool replaces only the line that changes, so the model writes far less.',
   async play(A){
@@ -254,7 +254,7 @@ slide({group:'pi',title:'Edit a line, not the file',
     await A.pulse(cL,1.15);
   }});
 
-slide({group:'pi',title:'Long logs go to disk',
+slide({id:'logs',group:'pi',title:'Long logs go to disk',
   sub:'A pytest run can print thousands of lines. pi sends the model only the tail.',
   cap:'pi saves the full output to a file and gives the model the last 2,000 lines plus the file path. Failures usually sit at the end, and the model can search the file later.',
   async play(A){
@@ -283,7 +283,7 @@ slide({group:'pi',title:'Long logs go to disk',
     const sl=pill(sv,940,215,'e','search','search later',{size:16,h:38,soft:true});await A.pop(sl);
   }});
 
-slide({group:'pi',title:'Steering mid-run',
+slide({id:'steering',group:'pi',title:'Steering mid-run',
   sub:'You can type while pi is working. Two kinds of messages, two moments.',
   cap:'A steer message is injected right after the running tools finish, before the next model call. A follow-up waits until the agent is completely done.',
   async play(A){

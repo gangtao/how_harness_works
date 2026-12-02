@@ -1,5 +1,5 @@
 /* ===== OpenCode ===== */
-slide({group:'OpenCode',title:'A server and a shared session',
+slide({id:'server',group:'OpenCode',title:'A server and a shared session',
   sub:'OpenCode puts an HTTP server in front of the agent and stores every step in SQLite.',
   cap:'Each step reloads the session rows, runs one stateless model pass and appends new events. Close the terminal and the same session carries on in the web app.',
   async play(A){
@@ -31,7 +31,7 @@ slide({group:'OpenCode',title:'A server and a shared session',
     const s=pill(sv,560,470,'k','refresh-cw','same session',{size:18,h:44});await A.pop(s);
   }});
 
-slide({group:'OpenCode',title:'Code Mode',
+slide({id:'codemode',group:'OpenCode',title:'Code Mode',
   sub:'One tool per turn, or one script that chains them all.',
   cap:'Based on CodeAct: the model writes a short script that calls several tools, runs them together and returns once all are done. Fewer round trips to the model.',
   async play(A){
@@ -62,7 +62,7 @@ slide({group:'OpenCode',title:'Code Mode',
     await all(leftRun,rightRun);
   }});
 
-slide({group:'OpenCode',title:'Plan mode is one switch',
+slide({id:'plan',group:'OpenCode',title:'Plan mode is one switch',
   sub:'Same loop, same tools. Only one permission rule changes.',
   cap:'Plan mode blocks the edit tool for every file except plan.md. Build mode turns edits back on. As models get better, simple switches replace complicated planning systems.',
   async play(A){
@@ -100,7 +100,7 @@ slide({group:'OpenCode',title:'Plan mode is one switch',
     const t=txt(sv,1000,540,'only plan.md is writable',{size:17,fill:TH.dark.e});t.style.opacity=0;await A.fade(t,1,250);
   }});
 
-slide({group:'OpenCode',title:'Subagents keep the context clean',
+slide({id:'subagents',group:'OpenCode',title:'Subagents keep the context clean',
   sub:'Exploring a repo to find one function can burn thousands of tokens.',
   cap:'OpenCode hands read-only work (read, grep, glob) to a subagent. It reads about 40k tokens across 25 files and returns a summary of about 200 tokens.',
   async play(A){
@@ -134,7 +134,7 @@ slide({group:'OpenCode',title:'Subagents keep the context clean',
   }});
 
 /* ===== Hermes ===== */
-slide({group:'Hermes',title:'Memory it writes itself',
+slide({id:'hmemory',group:'Hermes',title:'Memory it writes itself',
   sub:'Coding harnesses read an AGENTS.md you write. Hermes keeps its own notes.',
   cap:'Hermes writes two markdown files: USER.md for you (role, style, preferences) and MEMORY.md for the machine (environment facts, project layout, tooling quirks, lessons).',
   async play(A){
@@ -161,7 +161,7 @@ slide({group:'Hermes',title:'Memory it writes itself',
     const bt=txt(sv,560,170,'agent writes',{size:15,fill:TH.dark.e});bt.style.opacity=0;await A.fade(bt,1,200);
   }});
 
-slide({group:'Hermes',title:'Skills load only when needed',
+slide({id:'skills',group:'Hermes',title:'Skills load only when needed',
   sub:'50+ bundled skills. Turn 1 sees just a short header for each.',
   cap:'At start the model sees only each skill’s name and description, about 30 tokens. The full instructions, about 1,200 tokens, load only when it calls skill_view().',
   async play(A){
@@ -191,7 +191,7 @@ slide({group:'Hermes',title:'Skills load only when needed',
     const x=G(sv,800,568,0);txt(x,0,0,'40× more tokens, only when called',{size:19,fill:TH.dark.a});await A.pop(x);
   }});
 
-slide({group:'Hermes',title:'Skills it learns on its own',
+slide({id:'learn',group:'Hermes',title:'Skills it learns on its own',
   sub:'After a long task, a background reviewer turns the trace into a reusable skill.',
   cap:'If a session used more than 10 tool calls, a review agent reads the trace after the answer is sent and writes a SKILL.md, so next time the same job takes a few calls instead of 10+.',
   async play(A){
@@ -215,7 +215,7 @@ slide({group:'Hermes',title:'Skills it learns on its own',
     const r=G(sv,1050,420,0);bignum(r,0,-6,'12 → 3',{size:48,fill:TH.dark.e});txt(r,0,40,'tool calls',{size:15,fill:TH.mute});await A.pop(r);
   }});
 
-slide({group:'Hermes',title:'Parallel subagents',
+slide({id:'parallel',group:'Hermes',title:'Parallel subagents',
   sub:'Like OpenCode, but Hermes fans out several workers at once.',
   cap:'Each worker takes one piece (a file or a folder), works in its own context and returns a summary. The summaries merge back into the parent.',
   async play(A){

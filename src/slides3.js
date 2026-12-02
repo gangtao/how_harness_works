@@ -1,5 +1,5 @@
 /* ===== OpenClaw ===== */
-slide({group:'OpenClaw',title:'One gateway, private and group sessions',
+slide({id:'gateway',group:'OpenClaw',title:'One gateway, private and group sessions',
   sub:'OpenClaw connects 30+ chat channels and keeps personal chats away from team chats.',
   cap:'All your direct messages share one main session with MEMORY.md. Each group chat gets its own isolated session, so nothing personal leaks into a team chat.',
   async play(A){
@@ -24,7 +24,7 @@ slide({group:'OpenClaw',title:'One gateway, private and group sessions',
     const w=txt(sv,960,575,'walled off',{size:17,fill:TH.dark.d});w.style.opacity=0;await A.fade(w,1,200);
   }});
 
-slide({group:'OpenClaw',title:'A heartbeat every 30 minutes',
+slide({id:'heartbeat',group:'OpenClaw',title:'A heartbeat every 30 minutes',
   sub:'OpenClaw wakes itself up, checks what is new and decides whether to act.',
   cap:'A cron job runs at a fixed time. The heartbeat wakes every 30 minutes, reads HEARTBEAT.md and stays silent (NO_REPLY) unless something needs you.',
   async play(A){
@@ -55,7 +55,7 @@ slide({group:'OpenClaw',title:'A heartbeat every 30 minutes',
     await advance(600);
   }});
 
-slide({group:'OpenClaw',title:'Flush before forgetting, then dream',
+slide({id:'dream',group:'OpenClaw',title:'Flush before forgetting, then dream',
   sub:'Always-on sessions run for days. Compaction alone would lose things.',
   cap:'Just before compaction, a silent turn writes notes to a daily file. Each night, “dreaming” runs three passes: Light scores the notes, Deep pulls out what matters, REM saves it to MEMORY.md.',
   async play(A){
@@ -97,7 +97,7 @@ slide({group:'OpenClaw',title:'Flush before forgetting, then dream',
     for(const f of facts){await A.to(f,{x:1100,y:440+mm._lineY,s:.85},500);f.remove();await docLine(A,mm,'c',f.textContent,{size:14,step:34});}
   }});
 
-slide({group:'OpenClaw',title:'Hybrid search over memory',
+slide({id:'search',group:'OpenClaw',title:'Hybrid search over memory',
   sub:'Recall mixes meaning and keywords, favors recent notes and drops near-duplicates.',
   cap:'Score = 0.7 × embedding similarity + 0.3 × BM25 keyword score, then a 30-day recency decay, then MMR removes near-duplicates before the top notes reach the model. Scores shown are illustrative.',
   async play(A){
@@ -133,7 +133,7 @@ slide({group:'OpenClaw',title:'Hybrid search over memory',
   }});
 
 /* ===== Big picture ===== */
-slide({group:'Big picture',title:'Same core, different extras',
+slide({id:'extras',group:'Big picture',title:'Same core, different extras',
   sub:'Production harnesses converge on one core and differ in how they extend it.',
   cap:'Every production harness here runs the ReAct loop with compaction, surgical edits and output truncation. What sets them apart is what they add on top.',
   async play(A){
@@ -151,7 +151,7 @@ slide({group:'Big picture',title:'Same core, different extras',
     for(let i=0;i<4;i++){const [n,k,,extras]=H[i];for(let j=0;j<extras.length;j++){const p=pill(sv,xs[i],400+j*52,k,null,extras[j],{size:14,h:40,w:172});await A.pop(p,220);}}
   }});
 
-slide({group:'Big picture',title:'The complete anatomy',
+slide({id:'anatomy',group:'Big picture',title:'The complete anatomy',
   sub:'The model sits in the middle, unchanged. The harness is everything around it.',
   cap:'Interfaces, tools, memory, planning and multi-agent orchestration turn a model that reads and writes text into an agent that acts. From words to actions.',
   async play(A){

@@ -465,12 +465,44 @@ slide({id:'anatomy',title:'The complete anatomy',sub:'The LLM sits in the middle
   }});
 
 /* ---------- running order ---------- */
+
+/* ---------- cover and closing ---------- */
+slide({id:'cover',title:'',sub:'',
+  cap:'Based on “A Visual Guide to Agent Harnesses” by Maarten Grootendorst. Use ← → to move, R to replay.',
+  async play(A){
+    const t1=txt(sv,640,150,'How Agent Harnesses Work',{size:68,w:900});t1.style.opacity=0;
+    const t2=txt(sv,640,222,'the software that turns a language model into an agent',{size:24,fill:TH.mute,w:700});t2.style.opacity=0;
+    await A.fade(t1,1,500);await A.fade(t2,1,400);
+    const H=[['TinyAgent','k','bot'],['pi','b','logo-pi'],['OpenCode','c','logo-opencode'],['Hermes','e','logo-hermes'],['OpenClaw','d','logo-openclaw']];
+    const ns=H.map(([n,k,ic],i)=>node(sv,240+i*200,385,k,ic,n,{w:104,ls:21,ly:32}));
+    for(const n of ns) await A.pop(n,260);
+    const tag=pill(sv,640,535,'k',null,'one concept per slide · animated',{size:18,h:44});await A.pop(tag);
+    for(const n of ns) A.press(n);
+  }});
+
+slide({id:'end',title:'What to remember',sub:'Three ideas from the whole tour.',
+  cap:'Source: “A Visual Guide to Agent Harnesses” by Maarten Grootendorst. Diagrams redrawn for this deck. Press R to replay, or ← to go back.',
+  async play(A){
+    const C=[['a','cpu','Model + harness = agent','The model stays the same. The harness decides what it sees, does and remembers.'],
+             ['c','refresh-cw','One shared core','ReAct loop, compaction, surgical edits and output truncation in all four.'],
+             ['e','sparkles','Extras set them apart','Session trees, servers, skills, self-written memory, heartbeat and dreaming.']];
+    const cards=C.map(([k,ic,h,d],i)=>{const x=230+i*410;const g=G(sv,x,230,0);block(g,-185,-150,370,300,k,{soft:true,r:26,depth:9});
+      node(g,0,-78,k,ic,null,{w:84,show:1});txt(g,0,2,h,{size:23,w:900,fill:TH.dark[k]});
+      const words=d.split(' ');let ln='',row=0;const out=[];for(const w of words){if((ln+' '+w).length>30){out.push(ln);ln=w;}else ln=ln?ln+' '+w:w;}out.push(ln);
+      out.forEach((l,j)=>txt(g,0,44+j*24,l,{size:16,fill:TH.ink,w:700}));
+      txt(g,-160,-126,String(i+1),{size:26,w:900,fill:TH.dark[k]});return g;});
+    for(const c of cards) await A.pop(c,320);
+    const logos=G(sv,0,0,0);['bot','logo-pi','logo-opencode','logo-hermes','logo-openclaw'].forEach((ic,i)=>node(logos,480+i*80,470,['k','b','c','e','d'][i],ic,null,{w:54,show:1}));
+    await A.fade(logos,1,400);
+    const repo=pill(sv,640,548,'k','code','github.com/gangtao/how_harness_works',{size:17,h:42,mono:1,w:470});await A.pop(repo);
+  }});
+
 const ORDER=[
-  ['Basics',['title','same4','agentloop','modelharness','sizes','layers']],
+  ['Basics',['cover','title','same4','agentloop','modelharness','sizes','layers']],
   ['TinyAgent',['tiny-intro','react','tinystages']],
   ['pi',['pi-intro','compaction','sessions','edit','logs','steering']],
   ['OpenCode',['oc-intro','server','codemode','plan','subagents']],
   ['Hermes',['hermes-intro','hmemory','skills','learn','parallel']],
   ['OpenClaw',['claw-intro','gateway','heartbeat','dream','search']],
-  ['Compare',['cmp-context','cmp-compact','cmp-memory','cmp-fit','extras','anatomy']]];
+  ['Compare',['cmp-context','cmp-compact','cmp-memory','cmp-fit','extras','anatomy','end']]];
 (()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();

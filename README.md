@@ -8,17 +8,17 @@ Companion project: [how_agent_works](https://github.com/gangtao/how_agent_works)
 
 ## Slides
 
-36 slides in seven sections. Each harness section opens with an architecture slide (stats on the left, how the pieces connect on the right).
+38 slides in seven sections, with a cover slide first and a closing recap last. Each harness section opens with an architecture slide (stats on the left, how the pieces connect on the right).
 
 | Section | Slides |
 |---|---|
-| Basics | title, same model / four agents, what an agent does, model + harness = agent, code size drawn to scale, coding core vs assistant layer |
+| Basics | cover, the idea in one picture, same model / four agents, what an agent does, model + harness = agent, code size drawn to scale, coding core vs assistant layer |
 | TinyAgent | architecture (six modules), the ReAct loop, one loop in five stages |
 | pi | architecture, compaction (184k / 20k), session tree, one-line edits, log truncation (15,000 → 2,000 lines), steering vs follow-up |
 | OpenCode | architecture, server + SQLite session, Code Mode, Plan vs Build, subagents (40k → ~200 tokens) |
 | Hermes | architecture, self-written memory, lazy-loaded skills (30 vs 1,200 tokens), learned skills, parallel subagents |
 | OpenClaw | architecture, gateway with private and group sessions, 30-minute heartbeat, memory flush and dreaming, hybrid search |
-| Compare | Turn 1 tokens, when each compacts, where memory lives, best fit and trade-off, shared core vs extras, complete anatomy |
+| Compare | Turn 1 tokens, when each compacts, where memory lives, best fit and trade-off, shared core vs extras, complete anatomy, closing recap |
 
 ## Use
 

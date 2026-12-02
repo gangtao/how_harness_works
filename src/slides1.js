@@ -1,7 +1,7 @@
 /* ===== Basics ===== */
-slide({id:'title',group:'Basics',title:'How agent harnesses work',
-  sub:'A visual walk through TinyAgent, pi, OpenCode, Hermes and OpenClaw.',
-  cap:'Based on Maarten Grootendorst, “A Visual Guide to Agent Harnesses” (Nov 2026). Use ← → to move between slides.',
+slide({id:'title',group:'Basics',title:'The idea in one picture',
+  sub:'An LLM only reads and writes text. The harness is everything placed around it.',
+  cap:'Prompts, tools, memory, sessions and guardrails surround the model. LLM + harness = agent.',
   async play(A){
     const cx=640,cy=300;
     const llm=node(sv,cx,cy,'a','cpu','LLM',{w:130,ls:24});

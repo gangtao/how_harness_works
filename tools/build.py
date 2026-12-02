@@ -13,7 +13,7 @@ icons = json.dumps(_icons)
 
 deck = (src / 'deck.html').read_text()
 slides = '\n'.join((src / f).read_text() for f in sorted(p.name for p in src.glob('slides*.js')))
-deck = (deck.replace('__ICONS__', icons).replace('__ENGINE__', (src / 'engine.js').read_text())
+deck = (deck.replace('__ICONS__', icons).replace('__ENGINE__', (src / 'i18n.js').read_text().replace('__ZH__', (src / 'zh.json').read_text()) + '\n' + (src / 'engine.js').read_text())
             .replace('__SLIDES__', slides).replace('__BOOT__', (src / 'boot.js').read_text()))
 (root / 'index.html').write_text(deck)
 print('wrote index.html')

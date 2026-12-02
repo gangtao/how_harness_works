@@ -107,7 +107,7 @@ slide({id:'tiny-intro',title:'Meet TinyAgent',sub:'The book’s educational harn
     const stats=[[600,'lines of Python',v=>'~'+Math.round(v)],[400,'Turn 1 tokens',v=>'~'+(v/1000).toFixed(1)+'k'],[7,'tools',N]].map(([v,l,f],i)=>{const g=G(sv,190,295+i*92,0);const n=bignum(g,0,0,'0',{size:42,fill:TH.dark.k});txt(g,0,34,l,{size:15,fill:TH.mute,w:700});return {g,n,v,f};});
     const fr=G(sv,0,0,0);block(fr,470,250,700,290,'g',{soft:true,r:26,depth:8});txt(fr,820,515,'6 core modules',{size:17,fill:TH.mute});await A.fade(fr,1,300);
     const mods=[['LLM()','cpu','a','Ch 2–3'],['Memory()','database','e','Ch 4'],['Tools()','wrench','b','Ch 5'],['Planning()','list-checks','c','Ch 6'],['Agents()','users','d','Ch 8'],['CLI()','terminal','k','Ch 10']];
-    const tiles=mods.map(([n,ic,k,ch],i)=>{const x=590+(i%3)*230,y=318+Math.floor(i/3)*100;const g=G(sv,x,y,0);block(g,-100,-32,200,64,k,{r:14,depth:6});ico(g,ic,-70,0,24,'#fff');txt(g,-50,-2,n,{a:'start',size:18,fill:'#fff',mono:1});txt(g,0,48,ch,{size:13,fill:TH.mute,op:0});return g;});
+    const tiles=mods.map(([n,ic,k,ch],i)=>{const x=590+(i%3)*230,y=318+Math.floor(i/3)*100;const g=G(sv,x,y,0);block(g,-100,-32,200,64,k,{r:14,depth:6});ico(g,ic,-70,0,24,'#fff');txt(g,-50,-2,n,{a:'start',size:18,fill:'#fff',mono:1});txt(g,0,47,ch,{size:13,fill:TH.mute});return g;});
     for(const t of tiles) await A.pop(t,220);
     const top=G(sv,820,120,0);block(top,-160,-38,320,76,'c',{white:true,r:18,depth:7});txt(top,0,0,'TinyAgent()',{size:28,mono:1,w:700});
     const ar=line(sv,'M820,240 L820,168','k',{sw:4,hide:1});
@@ -175,7 +175,7 @@ slide({id:'sizes',title:'How big is each harness?',sub:'Areas drawn to scale: so
       await all(A.to(g,{s:1},700,outBack),A.count(cn,0,core,700,v=>(core>=1e6?M(v):core>=1e4?K(v):'~'+N(v))+(core>=1e4?' core':' lines')));
       await A.fade(rg,1,300);
     }
-    const note=txt(sv,100,base-32,'just a dot',{size:16,fill:TH.mute});note.style.opacity=0;await A.fade(note,1,300);
+    const note=G(sv,0,0,1);txt(note,100,base-32,'just a dot',{size:16,fill:TH.mute});txt(note,1010,base-330,'≈ 2,700× TinyAgent',{size:18,fill:TH.dark.d});note.style.opacity=0;await A.fade(note,1,300);
   }});
 
 slide({id:'layers',title:'A coding core, plus an assistant layer',sub:'All four share the coding core. Hermes and OpenClaw add a personal-assistant layer on top.',
@@ -193,7 +193,7 @@ slide({id:'layers',title:'A coding core, plus an assistant layer',sub:'All four 
     [['message-circle','chat channels'],['user','USER.md'],['calendar','schedules']].forEach(([ic,t],i)=>pill(pa,740+i*180,118,'b',ic,t,{size:15,h:40,w:166,show:1}));
     pa._y=-40;place(pa);await A.to(pa,{y:0,o:1},500,outBack);
     for(const x of [780,1070]){const l=line(sv,`M${x},170 L${x},220`,'b',{sw:3.5,hide:1});await A.draw(l,250);}
-    const f=txt(sv,345,100,'focused purely on code',{size:19,fill:TH.mute});f.style.opacity=0;await A.fade(f,1,300);
+    const f=G(sv,0,0,0);txt(f,345,150,'focused purely on code',{size:19,fill:TH.mute});E('path',{d:'M150,200 L150,180 L540,180 L540,200',fill:'none',stroke:TH.greyD,'stroke-width':2.5,'stroke-linecap':'round'},f);await A.fade(f,1,300);
   }});
 
 /* ---------- TinyAgent: the five-stage runtime loop ---------- */
@@ -310,7 +310,7 @@ slide({id:'dream',title:'Flush, dream, remember',sub:'Follow two notes from a bu
     const lanes=[['active context',170,'ink'],['memory/daily.md',305,'mono'],['MEMORY.md',440,'mono']];
     const bg=G(sv,0,0,0);
     E('rect',{x:600,y:110,width:380,height:400,rx:18,fill:TH.light.e},bg);
-    ['Light','Deep','REM'].forEach((t,i)=>{const x=660+i*130;E('line',{x1:x,y1:140,x2:x,y2:490,stroke:'#fff','stroke-width':4},bg);txt(bg,x,130,`${i+1} ${t}`,{size:17,fill:TH.dark.e});});
+    ['Light','Deep','REM'].forEach((t,i)=>{const x=660+i*130;E('line',{x1:x,y1:140,x2:x,y2:490,stroke:'#fff','stroke-width':4},bg);txt(bg,x,122,`${i+1} ${t}`,{size:17,fill:TH.dark.e});txt(bg,x,470,['score','prune','promote'][i],{size:13,fill:TH.dark.e,w:700});});
     lanes.forEach(([t,y,s])=>{E('line',{x1:250,y1:y,x2:1240,y2:y,stroke:TH.faint,'stroke-width':3},bg);txt(bg,40,y,t,{a:'start',size:17,mono:s==='mono',w:800});});
     [['daily sessions',410],['overnight dreaming',790],['next session',1110]].forEach(([t,x])=>txt(bg,x,60,t,{size:20}));
     ico(bg,'moon',790,90,0,TH.dark.e);
@@ -473,43 +473,4 @@ const ORDER=[
   ['Hermes',['hermes-intro','hmemory','skills','learn','parallel']],
   ['OpenClaw',['claw-intro','gateway','heartbeat','dream','search']],
   ['Compare',['cmp-context','cmp-compact','cmp-memory','cmp-fit','extras','anatomy']]];
-/* concise text: no subtitle, one short takeaway per slide */
-const CAP={
- "title": "Based on Maarten Grootendorst’s “A Visual Guide to Agent Harnesses”. Use ← → to move.",
- "same4": "The harness shapes the agent as much as the model does.",
- "agentloop": "Ask, act, read the feedback, repeat, then answer.",
- "modelharness": "Same model weights + a different harness = a different agent.",
- "sizes": "Drawn to scale, in source lines. Solid = core harness, dashed = whole repository.",
- "layers": "All four code. Hermes and OpenClaw add a personal-assistant layer on top.",
- "tiny-intro": "The teaching baseline: six small Python modules, about 600 lines.",
- "react": "Reason, act, observe. Repeat until the model says “done”.",
- "tinystages": "Each pass: build the prompt, reason, call a tool, save the result.",
- "pi-intro": "One terminal process, four tools, a branching session file.",
- "compaction": "At 184k tokens, old turns become a summary. The newest 20k stay word for word.",
- "sessions": "Every entry stores its parent’s id, so you can go back and branch, like git.",
- "edit": "Replace the one line that changes instead of rewriting the file.",
- "logs": "The model gets the last 2,000 lines. The full log stays on disk to search later.",
- "steering": "A steer lands before the next LLM call. A follow-up waits for the turn to end.",
- "oc-intro": "Many front ends, one server, one session stored in SQLite.",
- "server": "Close the terminal and the same session carries on in the web app.",
- "codemode": "One script chains several tools: one round trip to the model instead of three.",
- "plan": "Same loop, same tools. Plan mode only blocks edits, except to plan.md.",
- "subagents": "A read-only subagent reads 40k tokens and hands back about 200.",
- "hermes-intro": "Chat apps in, skills it writes itself, sandboxes out.",
- "hmemory": "Hermes writes its own notes: USER.md about you, MEMORY.md about the machine.",
- "skills": "Each skill costs about 30 tokens until it is called, then about 1,200.",
- "learn": "After a task with more than 10 tool calls, a reviewer saves it as a skill.",
- "parallel": "Workers run at once, each in its own context, and return summaries.",
- "claw-intro": "Always on: 30+ chat channels, a heartbeat, and memory that consolidates overnight.",
- "gateway": "Direct messages share one main session. Each group chat is walled off.",
- "heartbeat": "It wakes every 30 minutes and stays quiet unless something crosses the threshold.",
- "dream": "Facts are flushed to a daily file. Overnight, dreaming keeps what matters and prunes the rest.",
- "search": "0.7 × meaning + 0.3 × keywords, a 30-day recency decay, then duplicates drop. Scores are illustrative.",
- "cmp-context": "Hermes pays for tool schemas. OpenClaw pays for workspace files.",
- "cmp-compact": "The four production harnesses compact between 150k and 184k. TinyAgent never does.",
- "cmp-memory": "From nothing kept, to files you write, to memory the agent writes itself.",
- "cmp-fit": "No harness wins everywhere. Each strength has a cost.",
- "extras": "One shared core. The extras set each harness apart.",
- "anatomy": "The LLM stays the same. Everything around it is the harness."
-};
-(()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;s.sub='';if(CAP[id])s.cap=CAP[id];out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();
+(()=>{const by={};SLIDES.forEach(s=>by[s.id]=s);const out=[];for(const [g,ids] of ORDER)for(const id of ids){const s=by[id];if(!s){console.error('missing slide',id);continue;}s.group=g;out.push(s);}SLIDES.length=0;out.forEach(s=>SLIDES.push(s));})();

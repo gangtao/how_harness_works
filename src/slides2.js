@@ -38,7 +38,7 @@ slide({id:'codemode',group:'OpenCode',title:'Code Mode',
     const lane=(xL,xT,title,k)=>{const g=G(sv,0,0,0);txt(g,(xL+xT)/2,40,title,{size:22,fill:TH.dark[k]});
       const m=node(g,xL,110,'a','cpu','model',{w:72,ls:16,ly:22,show:1});const t=node(g,xT,110,'b','wrench','tools',{w:72,ls:16,ly:22,show:1});
       E('line',{x1:xL,y1:180,x2:xL,y2:470,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 8'},g);E('line',{x1:xT,y1:180,x2:xT,y2:470,stroke:TH.faint,'stroke-width':3,'stroke-dasharray':'4 8'},g);return g;};
-    const L=lane(150,470,'one tool per turn','b'), R=lane(790,1110,'Code Mode','c');
+    const L=lane(150,470,'one tool per turn','b'), R=lane(790,1110,'Code Mode · based on CodeAct','c');
     await A.fade(L,1,300);await A.fade(R,1,300);
     const cL=G(sv,310,535,0);const nL=bignum(cL,0,0,'0',{size:48,fill:TH.dark.b});txt(cL,0,36,'model round trips',{size:15,fill:TH.mute});
     const cR=G(sv,950,535,0);const nR=bignum(cR,0,0,'0',{size:48,fill:TH.dark.c});txt(cR,0,36,'model round trips',{size:15,fill:TH.mute});
@@ -115,7 +115,7 @@ slide({id:'subagents',group:'OpenCode',title:'Subagents keep the context clean',
     const gt=txt(sv,X0+4+50*px,Y+H/2,'+40k if read directly',{size:17,fill:TH.dark.d});gt.style.opacity=0;
     await A.fade(ghost,1,300);await A.fade(gt,1,300);await A.wait(900);await A.fade(ghost,0,300);await A.fade(gt,0,300);
     // subagent
-    const sub=node(sv,700,300,'e','bot','read-only subagent',{w:120,ls:19});await A.pop(sub);
+    const sub=node(sv,700,300,'e','bot','read-only subagent',{w:120,ls:19});txt(sub,0,-82,'read · grep · glob',{size:15,fill:TH.dark.e,mono:1});await A.pop(sub);
     const sb=G(sv,0,0,0);const SX=560,SW=280;E('rect',{x:SX,y:430,width:SW,height:34,rx:10,fill:TH.faint},sb);E('rect',{x:SX,y:426,width:SW,height:34,rx:10,fill:'#fff'},sb);
     const sf=E('rect',{x:SX+3,y:429,width:1,height:28,rx:8,fill:TH.acc.e},sb);const st=txt(sb,SX+SW+16,443,'0',{a:'start',size:20,fill:TH.dark.e});
     txt(sb,SX,486,'subagent’s own context',{a:'start',size:15,fill:TH.mute});

@@ -124,7 +124,7 @@ slide({id:'search',group:'OpenClaw',title:'Hybrid search over memory',
     // MMR removes the duplicate
     await A.wait(300);
     const x=badge(sv,cols.note+270,Y0+30+1*DY+29,'d','x',{r:16});await A.pop(x,250);await A.fade(rows[1],.3,250);
-    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'near-duplicate',{size:13,h:26,soft:true});await A.pop(mmr,250);
+    const mmr=pill(sv,cols.note+140,Y0+30+1*DY+70,'d',null,'near-duplicate (MMR)',{size:13,h:26,soft:true});await A.pop(mmr,250);
     // top results to the model
     const llm=node(sv,1180,330,'a','cpu','model',{w:90,ls:17});await A.pop(llm);
     for(const i of [0,3,2]){const d=dot(sv,cols.dec+W+60,out[i].y+11,'c',9);d.style.opacity=1;await A.to(d,{x:1130,y:330},400);d.remove();}

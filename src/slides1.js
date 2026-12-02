@@ -29,8 +29,9 @@ slide({id:'same4',group:'Basics',title:'Same model, four agents',
              ['OpenClaw','d',['heart-pulse','moon'],'always-on assistant','bell']];
     const ys=[85,225,365,505];
     const frames=H.map(([name,k,ics],i)=>{const y=ys[i];const g=G(sv,0,0,0);block(g,420,y-50,340,100,k,{soft:true,r:22,depth:7});
-      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],550,y,40,TH.dark[k]);
-      txt(g,586,y,name,{a:'start',size:26,fill:TH.dark[k],w:900});
+      ico(g,['logo-pi','logo-opencode','logo-hermes','logo-openclaw'][i],548,y,40,TH.dark[k]);
+      txt(g,582,y-16,name,{a:'start',size:24,fill:TH.dark[k],w:900});
+      ics.forEach((ic,j)=>{E('circle',{cx:598+j*42,cy:y+20,r:15,fill:'#fff'},g);ico(g,ic,598+j*42,y+20,18,TH.dark[k]);});
       E('rect',{x:440,y:y-34,width:68,height:68,rx:16,fill:'#fff',opacity:.7,'stroke-dasharray':'5 6',stroke:TH.acc[k],'stroke-width':2.5},g);
       return g;});
     for(const f of frames) await A.fade(f,1,220);
@@ -115,7 +116,7 @@ slide({id:'react',group:'TinyAgent',title:'The ReAct loop',
     txt(mem,136,100,'memory',{a:'start',size:22,w:900,fill:TH.dark.a});
     const rows=G(mem);
     const arcs=[[-90,30,'a'],[30,150,'b'],[150,270,'c']].map(([a,b,k])=>line(sv,arcPath(cx,cy,r,a+24,b-24),k,{hide:1}));
-    const ctr=G(sv,cx,cy,0);const ctrNum=bignum(ctr,0,-12,'1',{size:72});txt(ctr,0,36,'loop',{size:18,fill:TH.mute});
+    const ctr=G(sv,cx,cy,0);const ctrNum=bignum(ctr,0,-12,'1',{size:72});txt(ctr,0,36,'loops',{size:18,fill:TH.mute});txt(ctr,0,62,'step() < 20 lines',{size:13,fill:TH.mute,mono:1});
     const [rx,ry]=P(-90),[ax,ay]=P(30),[ox,oy]=P(150);
     const nR=node(sv,rx,ry,'a','brain','Reason',{w:104});
     const nA=node(sv,ax,ay,'b','wrench','Act',{w:104});

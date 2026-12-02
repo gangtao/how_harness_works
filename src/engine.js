@@ -7,7 +7,7 @@ const TH={
   acc:{a:'#5B8DEF',b:'#F29E4C',c:'#3FB59D',d:'#E8655A',e:'#9B7BE0',g:'#B7C1D3',k:'#3B4A66'},
   dark:{a:'#3F6CC4',b:'#C97A2E',c:'#2B8B78',d:'#B94A41',e:'#7458B8',g:'#97A3B8',k:'#26324A'},
   light:{a:'#DCE7FD',b:'#FDEBD9',c:'#D9F3EC',d:'#FBDEDB',e:'#EAE2FA',g:'#EEF1F6',k:'#E3E7EF'},
-  font:'Nunito, sans-serif', mono:'"JetBrains Mono", monospace'
+  font:'Nunito, "Noto Sans SC", sans-serif', mono:'"JetBrains Mono", monospace'
 };
 
 function E(tag,a={},p){const e=document.createElementNS(NS,tag);for(const k in a){if(k==='text')e.textContent=a[k];else if(a[k]!==undefined&&a[k]!=='')e.setAttribute(k,a[k]);}(p||sv).appendChild(e);return e;}
@@ -43,7 +43,7 @@ function node(p,cx,cy,k,iconName,label,o={}){
 }
 /* rounded pill with icon + text, centred at cx,cy. */
 function pill(p,cx,cy,k,iconName,label,o={}){
-  const h=o.h||44, size=o.size||18, w=o.w||Math.round(label.length*size*0.56+(iconName?h+14:28));
+  const h=o.h||44, size=o.size||18, w=o.w||Math.round(textW(T(label),size)+(iconName?h+14:28));
   const g=G(p,cx,cy,o.show?1:0);
   g._b=block(g,-w/2,-h/2,w,h,k,{soft:o.soft,white:o.white,r:h/2,depth:o.depth??5,noshadow:o.noshadow??true});
   const col=(o.soft||o.white)?(o.tcol||TH.acc[k]):'#fff';
